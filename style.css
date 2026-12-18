@@ -415,3 +415,17 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
 .interr.on i { left: 21px; }
 .obj-l > span:last-child { display: flex; align-items: center; }
 .obj-l .chip { margin-right: 8px; }
+/* Petite image du village : cadre au format du village (≈ 1,3), elle le remplit sans bandes vides */
+.col-m { justify-content: space-between; }
+.col-m .vpetit, .col-m .petit { flex: none; height: calc((94.4vw - 32px) / 3.65 / 1.3); min-height: 0; }
+.col-m > * { margin-bottom: 0; }
+@media (orientation: portrait), (max-width: 900px) {
+  .col-m > * { margin-bottom: 12px; }
+  .col-m .vpetit, .col-m .petit { height: calc((100vw - 5.6vw) / 1.3); max-height: 60vh; }
+}
+.col-m { justify-content: flex-start; }
+.col-m .wx2 { margin-top: 12px; }
+.col-m > .lbl { margin-top: auto; margin-bottom: 8px; }
+.hh.now .hh-h { font-size: 9.5px; letter-spacing: -.2px; }
+.wx-h { grid-column-gap: 1px; }
+@media (orientation: portrait), (max-width: 900px) { .col-m > .lbl { margin-top: 4px; } }

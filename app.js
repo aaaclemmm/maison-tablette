@@ -1,8 +1,8 @@
-/* Tableau de bord Maison — version 20261218-223901 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-224047 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-223901";
+  var VERSION = "20261218-224047";
   if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span><button class=\"p-btn\" data-act=\"sante-gerer\">Modifier</button></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
@@ -563,7 +563,7 @@
     var CAM = { x: 205, y: 330, s: 1 }, CT = { x: 205, y: 330, s: 1 }, snap = true;
     function cible() {
       var cx = L.ww / 2, hm = L.bot - L.top;
-      if (petit) { CT.s = Math.min(W / (L.ww + 16), H / (hm + 30)); CT.x = cx; CT.y = (L.top + L.bot) / 2 - 8; }   // petite image : tout le village visible
+      if (petit) { CT.s = Math.max(W / (L.ww + 20), H / (hm + 20)); CT.x = cx; CT.y = (L.top + L.bot) / 2 - 4; }   // petite image : remplit le cadre, tout le village visible (cadre au bon format)
       else if (focus < 0) { CT.s = Math.min(W / (L.ww + 16), H / hm); CT.x = cx; CT.y = (L.top + L.bot) / 2 + 6; }
       else { var b = P[focus]; CT.s = clamp(Math.min(W / (b.w + 90), H / (b.h + 170)), .9, 3); CT.x = b.x; CT.y = b.y - b.h / 2 + 14; }
     }
