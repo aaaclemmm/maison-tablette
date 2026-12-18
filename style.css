@@ -488,3 +488,45 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
 @keyframes pulse-v { 50% { background: rgba(255,69,58,.32); } }
 .calm.ouverte .pt { background: #30d158; }
 .calm.verrou .pt { background: #ff453a; }
+
+/* =========================================================
+   Téléphone (iPhone en portrait) : une colonne, le plus utile en premier
+   ========================================================= */
+@media (max-width: 600px) {
+  .hdr { padding: calc(10px + env(safe-area-inset-top)) 16px 10px; align-items: center; }
+  .date { font-size: 13px; }
+  .hello { font-size: 26px; }
+  .calm { padding: 7px 11px; font-size: 12.5px; margin-right: 6px; border-radius: 14px; }
+  .calm span.d { display: none; }
+  .gear { padding: 4px; }
+  .vue { padding: 0 12px calc(96px + env(safe-area-inset-bottom)); }
+  #vue-maison { display: flex !important; flex-direction: column; }
+  .col-g, .col-m, .col-d { display: contents; }
+  #vue-maison > section > * { margin: 0 0 12px !important; }
+  #bloc-amb { order: 1; }
+  #p-sante { order: 2; }
+  #p-revi { order: 3; }
+  #meteo { order: 4; }
+  #slot-grand { order: 5; height: 92vw; flex: none; }
+  #autos { order: 6; overflow: visible !important; max-height: none !important; }
+  #slot-petit { order: 7; height: calc((100vw - 24px) / 1.3) !important; flex: none; }
+  .bloc-amb .amb { grid-gap: 5px; }
+  .bloc-amb .ambb { padding: 8px 0 7px; }
+  .bloc-amb .ambb .ic { width: 38px; height: 38px; }
+  .bloc-amb .ambb .n { font-size: 11px; letter-spacing: -.2px; }
+  .hh-h { font-size: 10.5px; } .hh b { font-size: 13px; }
+  .tabbar { bottom: calc(12px + env(safe-area-inset-bottom)); padding: 5px; }
+  .tab { padding: 10px 16px; font-size: 14px; }
+  .sheet { width: 94vw; padding: 18px; border-radius: 24px; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .vtitre { font-size: 14px; }
+  #vue-village { padding: 0 12px calc(90px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 600px) { .tab .tl { display: none; } }
+@media (max-width: 600px) {
+  .hdr { flex-wrap: wrap; }
+  .hdr-right { width: 100%; justify-content: space-between; margin-top: 8px; }
+  .calm { white-space: nowrap; }
+  .calm span.d { display: inline; }
+  .date { white-space: nowrap; }
+}

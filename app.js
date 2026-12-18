@@ -1,8 +1,8 @@
-/* Tableau de bord Maison — version 20261218-225132 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-233920 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-225132";
+  var VERSION = "20261218-233920";
   if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"bloc-amb\" id=\"bloc-amb\">\n      <div class=\"lbl\">Ambiances</div>\n      <div class=\"amb\" id=\"ambiances\"></div>\n    </div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span><button class=\"p-btn\" data-act=\"sante-gerer\">Modifier</button></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
@@ -120,7 +120,28 @@
       }, function (e) { renouvellement = null; throw e; });
     return renouvellement;
   }
+  /* Connexion directe depuis la page (iPhone, écran d'accueil…) : la page de connexion de Home Assistant
+     s'ouvre, on se connecte UNE fois (le trousseau de l'iPhone peut remplir le mot de passe), puis c'est retenu. */
+  var CLIENT = location.origin + '/', RETOUR = location.origin + location.pathname;
+  var echange = null;
+  (function () {
+    var m = location.search.match(/[?&]code=([^&]+)/);
+    if (!m || !/[?&]state=maison/.test(location.search)) return;
+    var corps = 'grant_type=authorization_code&client_id=' + encodeURIComponent(CLIENT) + '&code=' + encodeURIComponent(decodeURIComponent(m[1]));
+    echange = fetch(BASE + '/auth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: corps })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) {
+        var h = { access_token: d.access_token, refresh_token: d.refresh_token, expires_in: d.expires_in, expires: Date.now() + d.expires_in * 1000, token_type: 'Bearer', clientId: CLIENT, hassUrl: location.origin };
+        try { localStorage.setItem('hassTokens', JSON.stringify(h)); } catch (e) {}
+      })
+      .catch(function () {})
+      .then(function () { try { history.replaceState(null, '', RETOUR); } catch (e) {} echange = null; });
+  })();
+  function allerConnexion() {
+    location.href = BASE + '/auth/authorize?response_type=code&client_id=' + encodeURIComponent(CLIENT) + '&redirect_uri=' + encodeURIComponent(RETOUR) + '&state=maison';
+  }
   function acces(forcer) {
+    if (echange) return echange.then(function () { return acces(forcer); });
     var t = jeton();
     if (t) return Promise.resolve(t);
     var h = sessionHA();
@@ -175,7 +196,12 @@
   function erreur(e) {
     var code = (e && e.code) || 'reseau';
     connexion = code;
-    if (code === 'sans-jeton') bandeau('Connecte-toi une fois à Home Assistant dans ce navigateur (adresse :8123), puis reviens ici.');
+    if (code === 'sans-jeton') {
+      // Première fois sur cet appareil : on ouvre directement la connexion Home Assistant (une seule fois)
+      var deja = 0; try { deja = +sessionStorage.getItem('maison_cnx') || 0; } catch (x) {}
+      if (Date.now() - deja > 60000) { try { sessionStorage.setItem('maison_cnx', Date.now()); } catch (x) {} allerConnexion(); return; }
+      bandeau('<button class="b b-violet" data-act="connexion">Se connecter à Home Assistant</button>');
+    }
     else if (code === 'refuse') bandeau('Home Assistant refuse la clé. Colle une nouvelle clé dans la roue ⚙.');
     else if (code === 'reseau') bandeau('Home Assistant ne répond pas. Vérifie que le Raspberry Pi est allumé.');
     else bandeau('Petit souci avec Home Assistant (erreur ' + (e.status || '?') + ').');
@@ -186,7 +212,7 @@
   function bandeau(texte) {
     if (!texte) { if (elBandeau) { elBandeau.parentNode.removeChild(elBandeau); elBandeau = null; } return; }
     if (!elBandeau) { elBandeau = document.createElement('div'); elBandeau.className = 'bandeau'; document.body.appendChild(elBandeau); }
-    elBandeau.textContent = texte;
+    if (/^<button/.test(texte)) elBandeau.innerHTML = texte; else elBandeau.textContent = texte;
   }
 
   function chargerPrevisions() {
@@ -1310,6 +1336,7 @@
         if (cj[ob.t]) { if (objectifs().every(function (o) { return cj[o.t]; })) { toast('Tous tes objectifs sont faits, bravo ! 🎉'); fete($('p-revi')); bip(2); } else { toast('Bien joué ✨'); fete($('revisions')); } }
         break;
       case 'revi-gerer': ouvrirSheet('objectifs'); break;
+      case 'connexion': allerConnexion(); break;
       case 'sante-gerer': ouvrirSheet('prises'); break;
       case 'prise-onoff':
         var lo = prises(), no = t.getAttribute('data-nom'); lo.forEach(function (x) { if (x.nom === no) x.off = !x.off; }); ecrireLocal('maison_prises', lo); dessinerMedicaments(); rafraichirSheet(); break;
@@ -1383,7 +1410,7 @@
      ------------------------------------------------------------------ */
   $('gear').innerHTML = ic('gear', 26);
   $('tab-maison').innerHTML = ic('home', 22) + 'Maison';
-  $('tab-village').innerHTML = ic('village', 22) + 'Mon village d’agents IA';
+  $('tab-village').innerHTML = ic('village', 22) + 'Mon village<span class="tl"> d’agents IA</span>';
   Village.env.soleil = function () { var e = etats['sun.sun']; return e ? e.state : null; };
   Village.env.ouvrir = function (type, id) { ouvrirSheet(type, id); };
   Village.env.agrandir = function () { changerVue('village'); };
