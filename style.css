@@ -429,3 +429,49 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
 .hh.now .hh-h { font-size: 9.5px; letter-spacing: -.2px; }
 .wx-h { grid-column-gap: 1px; }
 @media (orientation: portrait), (max-width: 900px) { .col-m > .lbl { margin-top: 4px; } }
+
+/* =========================================================
+   Ambiances mises en valeur + 2 dispositions (a / b)
+   ========================================================= */
+.col-m > .lbl { margin-top: 0; }
+.bloc-amb { flex: none; border-radius: 22px; padding: 11px 12px 10px; background: linear-gradient(135deg, rgba(94,92,230,.26), rgba(255,107,53,.12)); }
+.bloc-amb .lbl { color: #e5e5ea; margin: 0 0 8px 2px; }
+.bloc-amb .amb { display: grid; grid-template-columns: repeat(5, 1fr); grid-gap: 6px; margin: 0; }
+.bloc-amb .ambb { background: rgba(255,255,255,.07); border-radius: 16px; padding: 9px 2px 8px; }
+.bloc-amb .ambb .ic { width: 42px; height: 42px; border-radius: 21px; margin: 0 auto 5px; }
+.bloc-amb .ambb .n { font-size: 12px; font-weight: 700; color: #f2f2f7; }
+.bloc-amb .ambb.go { background: rgba(255,255,255,.2); }
+.col-m .wx2 { margin-top: 12px; }
+
+/* a : ambiances sous le plan, automatisations au milieu */
+.dispo-a .col-g .bloc-amb { margin-top: 12px; }
+.dispo-a .col-g .big { min-height: 0; }
+.dispo-a .col-m #autos { flex: 1; min-height: 0; max-height: none; margin-top: 12px; overflow-y: auto; background: rgba(255,255,255,.055); border-radius: 22px; padding: 10px 12px 6px; }
+.dispo-a #autos .lbl { margin: 2px 0 8px 2px; }
+.dispo-a #autos .agrid { grid-template-columns: 1fr; grid-gap: 6px; margin-bottom: 8px; }
+.dispo-a #autos .auto { min-height: 50px; padding: 7px 8px; border-radius: 14px; background: rgba(255,255,255,.05); }
+.dispo-a #autos .auto .ic { width: 34px; height: 34px; margin-right: 10px; }
+.dispo-a #autos .auto .n { font-size: 14px; }
+.dispo-a #autos .auto .s { font-size: 11.5px; margin-top: 1px; }
+.dispo-a #autos .auto .go { width: 32px; height: 32px; }
+
+/* b : automatisations en bande sous le plan, ambiances au milieu */
+.dispo-b .col-g #autos { max-height: none; overflow: visible; }
+.dispo-b #autos .agrid { display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; }
+.dispo-b #autos .agrid::-webkit-scrollbar { display: none; }
+.dispo-b #autos .auto { flex: 0 0 calc(45% - 5px); margin-right: 10px; }
+.dispo-b .col-m .bloc-amb { flex: 1; margin-top: 12px; display: flex; flex-direction: column; }
+.dispo-b .col-m .bloc-amb .amb { flex: 1; align-content: center; grid-template-columns: repeat(3, 1fr); grid-gap: 8px; }
+.dispo-b .col-m .bloc-amb .ambb .ic { width: 46px; height: 46px; border-radius: 23px; }
+
+@media (orientation: portrait), (max-width: 900px) {
+  .dispo-a .col-m #autos { overflow: visible; }
+  .dispo-b .col-m .bloc-amb .amb { grid-template-columns: repeat(5, 1fr); }
+}
+.dispo-b #autos .auto .n, .dispo-b #autos .auto .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dispo-b #autos .auto > div { min-width: 0; }
+.dispo-b #autos .auto { flex-basis: calc(47% - 5px); min-height: 66px; padding: 10px 12px; }
+.dispo-b .col-m .bloc-amb { min-height: 0; overflow: hidden; }
+.dispo-b .col-m .bloc-amb .ambb { padding: 6px 2px; }
+.dispo-b .col-m .bloc-amb .ambb .ic { width: 38px; height: 38px; }
+.dispo-b .col-m { overflow: hidden; }
