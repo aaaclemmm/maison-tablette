@@ -198,3 +198,30 @@ svg { display: block; }
   .vue { padding-bottom: 84px; }
   .tabbar { bottom: 10px; }
 }
+
+/* ---------- Automatisations sous le plan du studio ---------- */
+.autos-maison { flex: none; max-height: 34vh; overflow-y: auto; margin-top: 12px; padding-bottom: 4px; }
+.autos-maison .lbl { margin: 2px 0 8px 2px; }
+.autos-maison .agrid { grid-template-columns: repeat(2, 1fr); }
+/* ---------- Mon village ---------- */
+.vpetit { cursor: pointer; height: 26vh; min-height: 140px; }
+.vpetit .btn-swap svg { margin: 0 0 0 2px; }
+.vcanvas { display: block; }
+#vue-village { padding-bottom: 92px; }
+.vpage { height: 100%; position: relative; overflow: hidden; border-radius: 24px; background: #0d1230; }
+.vhost { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.vtitre { position: absolute; left: 16px; top: 14px; background: rgba(13,18,48,.72); border-radius: 16px; padding: 8px 14px; font-weight: 700; font-size: 17px; pointer-events: none; }
+.vtitre small { display: block; font-weight: 500; font-size: 12px; color: #a7ade0; margin-top: 2px; }
+.vrow { display: flex; align-items: center; width: 100%; text-align: left; background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px 12px; margin-top: 6px; }
+.vrow.off { opacity: .55; }
+.vrow .vd { width: 10px; height: 10px; border-radius: 5px; margin-right: 10px; flex: none; border: 2px solid rgba(255,255,255,.35); }
+.vrow .vt { display: flex; flex-direction: column; min-width: 0; }
+.vrow .vt b { font-weight: 600; font-size: 14px; }
+.vrow .vt small { color: #8e8e93; font-size: 12px; margin-top: 1px; }
+.vpill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 10px; background: rgba(138,144,189,.25); color: #c3c7e6; margin-right: 6px; }
+.vpill.on { background: rgba(95,214,162,.18); color: #5fd6a2; }
+a.vlien { text-decoration: none; text-align: center; display: block; }
+.autos-maison .agrid { grid-gap: 10px; margin-bottom: 0; }
+.autos-maison .auto { min-height: 62px; padding: 11px 12px; border-radius: 18px; }
+.autos-maison .auto .ic { width: 40px; height: 40px; margin-right: 11px; }
+.autos-maison .auto .n { font-size: 14.5px; }
