@@ -1,9 +1,9 @@
-/* Tableau de bord Maison — version 20261218-214451 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-215338 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-214451";
-  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"card pomo\" id=\"pomodoro\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n    <div id=\"medicaments\"></div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
+  var VERSION = "20261218-215338";
+  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"card pomo\" id=\"pomodoro\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n    <div class=\"card eau\" id=\"eau\"></div>\n    <div id=\"medicaments\"></div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
   if (enLigne) setInterval(function () {
@@ -698,6 +698,7 @@
       dessinerAutos();
       dessinerMeteo();
       dessinerMedicaments();
+      dessinerEau();
     }
     if (sheetOuverte && !glisse) rafraichirSheet();
   }
@@ -923,6 +924,22 @@
     } catch (e) {}
   }
 
+  /* ---------- Eau bue (remise à zéro chaque jour, gardée sur la tablette) ---------- */
+  function cleEau() { var d = new Date(); return 'maison_eau_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dessinerEau() {
+    var el = $('eau'); if (!el) return;
+    var obj = C.eau_objectif || 8, n = lireLocal(cleEau()) || 0, fait = n >= obj;
+    var gouttes = '';
+    for (var i = 0; i < Math.max(obj, n); i++) {
+      gouttes += '<svg class="gt' + (i < n ? ' plein' : '') + (i >= obj ? ' bonus' : '') + '" width="16" height="20" viewBox="0 0 16 20"><path d="M8 1C8 1 2 8.2 2 12.6 2 16.1 4.7 19 8 19s6-2.9 6-6.4C14 8.2 8 1 8 1z"/></svg>';
+    }
+    el.className = 'card eau' + (fait ? ' fait' : '');
+    el.innerHTML = '<div class="eau-txt"><div class="t1">' + (fait ? 'Bien hydratée 🎉' : 'Eau') + '</div><div class="t2">' + n + ' / ' + obj + ' verres</div></div>' +
+      '<div class="gouttes">' + gouttes + '</div>' +
+      (n > 0 ? '<button class="eau-moins" data-act="eau-moins" aria-label="Enlever un verre">−</button>' : '') +
+      '<button class="eau-plus" data-act="eau-plus" aria-label="Ajouter un verre">+</button>';
+  }
+
   /* ---------- Médicaments ---------- */
   function cleJour() { var d = new Date(); return 'maison_med_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function dessinerMedicaments() {
@@ -1122,6 +1139,10 @@
       case 'pomo-go': pomoDemarrer(); break;
       case 'pomo-pause': pomoPause(); break;
       case 'pomo-stop': pomoArreter(); break;
+      case 'eau-plus':
+        var ne = (lireLocal(cleEau()) || 0) + 1, ob = C.eau_objectif || 8; ecrireLocal(cleEau(), ne); dessinerEau();
+        toast(ne === ob ? 'Objectif atteint, bravo ! 🎉💧' : (ne === Math.ceil(ob / 2) ? 'À mi-chemin, continue 💪' : '+1 verre 💧')); break;
+      case 'eau-moins': ecrireLocal(cleEau(), Math.max(0, (lireLocal(cleEau()) || 0) - 1)); dessinerEau(); break;
       case 'med-pris':
         var p = lireLocal(cleJour()) || {}; p[t.getAttribute('data-nom')] = Date.now(); ecrireLocal(cleJour(), p);
         toast('C’est noté 👍'); dessinerMedicaments(); break;

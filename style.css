@@ -230,3 +230,18 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
   .vtitre { font-size: 14px; padding: 6px 11px; }
   .vtitre small { display: none; }
 }
+
+/* ---------- Eau bue ---------- */
+.eau { padding: 12px 14px; display: flex; align-items: center; }
+.eau-txt { flex: none; margin-right: 12px; }
+.eau-txt .t1 { font-weight: 700; font-size: 14px; }
+.eau-txt .t2 { font-size: 12px; color: #8e8e93; }
+.gouttes { flex: 1; display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
+.gt { margin: 2px 3px 2px 0; fill: rgba(100,210,255,.16); transition: fill .3s, transform .3s; }
+.gt.plein { fill: #64d2ff; }
+.gt.bonus.plein { fill: #30d158; }
+.eau-plus { width: 44px; height: 44px; border-radius: 22px; background: #64d2ff; color: #062a3a; font-size: 26px; font-weight: 700; line-height: 1; flex: none; margin-left: 8px; box-shadow: 0 4px 14px rgba(100,210,255,.35); }
+.eau-plus:active { transform: scale(.92); }
+.eau-moins { width: 30px; height: 30px; border-radius: 15px; background: rgba(255,255,255,.1); color: #aeaeb2; font-size: 20px; line-height: 1; flex: none; margin-left: 6px; }
+.eau.fait { background: linear-gradient(90deg, rgba(48,209,88,.16), rgba(100,210,255,.12)); }
+.eau.fait .t1 { color: #5fe08a; }
