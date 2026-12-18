@@ -1,9 +1,9 @@
-/* Tableau de bord Maison — version 20261218-215613 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-220910 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-215613";
-  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n    <div class=\"lbl sect\">Bien-\u00eatre et sant\u00e9</div>\n    <div class=\"card eau\" id=\"eau\"></div>\n    <div class=\"card pas\" id=\"pas\"></div>\n    <div id=\"sport\"></div>\n    <div id=\"medicaments\"></div>\n    <div class=\"lbl sect\">R\u00e9visions</div>\n    <div class=\"card revi\" id=\"revisions\"></div>\n    <div class=\"card pomo\" id=\"pomodoro\"></div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
+  var VERSION = "20261218-220910";
+  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
   if (enLigne) setInterval(function () {
@@ -208,15 +208,16 @@
     var pos = C.meteo_position;
     var p = pos && pos.latitude != null ? Promise.resolve(pos) : api('/config');
     p.then(function (cfg) {
+      if (cfg && cfg.latitude != null) posMaison = cfg;
       var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + cfg.latitude + '&longitude=' + cfg.longitude +
         '&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&forecast_days=2&timezone=auto';
       return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.json(); });
     }).then(function (d) {
       var cur = d.current || {}, h = d.hourly || {};
-      meteoExt = { state: codeMeteo(cur.weather_code, cur.is_day), attributes: { temperature: cur.temperature_2m } };
+      meteoExt = { state: codeMeteo(cur.weather_code, cur.is_day), attributes: { temperature: cur.temperature_2m }, is_day: cur.is_day };
       var liste = [];
       for (var i = 0; h.time && i < h.time.length; i++) {
-        liste.push({ datetime: h.time[i], temperature: h.temperature_2m[i], precipitation_probability: h.precipitation_probability[i], condition: codeMeteo(h.weather_code[i], h.is_day[i]) });
+        liste.push({ datetime: h.time[i], temperature: h.temperature_2m[i], precipitation_probability: h.precipitation_probability[i], condition: codeMeteo(h.weather_code[i], h.is_day[i]), is_day: h.is_day[i] });
       }
       if (!meteoId) previsions = liste;
       dessinerMeteo();
@@ -556,7 +557,7 @@
     var CAM = { x: 205, y: 330, s: 1 }, CT = { x: 205, y: 330, s: 1 }, snap = true;
     function cible() {
       var cx = L.ww / 2, hm = L.bot - L.top;
-      if (petit) { CT.s = Math.max(W / (L.ww + 40), H / 300); CT.x = cx; var hv = H / CT.s / 2; CT.y = H / CT.s > hm ? (L.top + L.bot) / 2 : -22 + hv; }
+      if (petit) { CT.s = Math.min(W / (L.ww + 16), H / (hm + 30)); CT.x = cx; CT.y = (L.top + L.bot) / 2 - 8; }   // petite image : tout le village visible
       else if (focus < 0) { CT.s = Math.min(W / (L.ww + 16), H / hm); CT.x = cx; CT.y = (L.top + L.bot) / 2 + 6; }
       else { var b = P[focus]; CT.s = clamp(Math.min(W / (b.w + 90), H / (b.h + 170)), .9, 3); CT.x = b.x; CT.y = b.y - b.h / 2 + 14; }
     }
@@ -703,7 +704,7 @@
       dessinerSport();
       dessinerRevisions();
     }
-    if (sheetOuverte && !glisse) rafraichirSheet();
+    if (sheetOuverte && !glisse && !(document.activeElement && document.activeElement.tagName === 'INPUT')) rafraichirSheet();
   }
 
   function dessinerEntete() {
@@ -760,47 +761,97 @@
     $('tiles').innerHTML = h;
   }
 
-  /* ---------- Météo ---------- */
+  /* ---------- Météo (façon app Météo d'Apple : maintenant + 12 prochaines heures, jour/nuit) ---------- */
   var METEO = {
-    'sunny': ['☀️', 'Ensoleillé'], 'clear-night': ['🌙', 'Nuit claire'], 'partlycloudy': ['⛅', 'Éclaircies'],
-    'cloudy': ['☁️', 'Nuageux'], 'rainy': ['🌧️', 'Pluie'], 'pouring': ['🌧️', 'Averses'], 'snowy': ['❄️', 'Neige'],
-    'snowy-rainy': ['🌨️', 'Neige et pluie'], 'fog': ['🌫️', 'Brouillard'], 'windy': ['💨', 'Venteux'],
-    'windy-variant': ['💨', 'Venteux'], 'lightning': ['⚡', 'Orage'], 'lightning-rainy': ['⛈️', 'Orage'], 'hail': ['🌨️', 'Grêle'], 'exceptional': ['⚠️', 'Exceptionnel']
+    'sunny': 'Ensoleillé', 'clear-night': 'Nuit claire', 'partlycloudy': 'Éclaircies',
+    'cloudy': 'Nuageux', 'rainy': 'Pluie', 'pouring': 'Averses', 'snowy': 'Neige',
+    'snowy-rainy': 'Neige et pluie', 'fog': 'Brouillard', 'windy': 'Venteux',
+    'windy-variant': 'Venteux', 'lightning': 'Orage', 'lightning-rainy': 'Orage', 'hail': 'Grêle', 'exceptional': 'Alerte météo'
   };
+  var posMaison = null;
+  if (C.meteo_position && C.meteo_position.latitude != null) posMaison = C.meteo_position;
+  else setTimeout(function () { api('/config').then(function (c) { if (c && c.latitude != null) { posMaison = c; dessinerMeteo(); } }).catch(function () {}); }, 1500);
+  // Lever / coucher du soleil (calcul approché, à quelques minutes près)
+  function soleil(d, lat, lon) {
+    var debut = Date.UTC(d.getFullYear(), 0, 0), n = Math.floor((d.getTime() - debut) / 86400000);
+    var decl = -23.44 * Math.cos(2 * Math.PI / 365 * (n + 10)) * Math.PI / 180, phi = lat * Math.PI / 180;
+    var b = 2 * Math.PI * (n - 81) / 364, eqt = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+    var x = (Math.sin(-0.833 * Math.PI / 180) - Math.sin(phi) * Math.sin(decl)) / (Math.cos(phi) * Math.cos(decl));
+    if (x > 1) return { nuitPolaire: true }; if (x < -1) return { jourPolaire: true };
+    var w = Math.acos(x) * 180 / Math.PI / 15, midi = 12 - lon / 15 - eqt / 60;
+    var minuit = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    return { lever: minuit + (midi - w) * 3600000, coucher: minuit + (midi + w) * 3600000 };
+  }
+  function estNuit(d, f) {
+    if (f && f.is_day != null) return !f.is_day;
+    var sun = etats['sun.sun'], t = d.getTime();
+    if (sun && sun.attributes && sun.attributes.next_rising && sun.attributes.next_setting) {
+      var lv = Date.parse(sun.attributes.next_rising), co = Date.parse(sun.attributes.next_setting);
+      if (Math.abs(t - Date.now()) < 120000) return sun.state === 'below_horizon';
+      if (co < lv) return t >= co && t < lv;            // il fait jour maintenant
+      return t < lv || t >= co;                          // il fait nuit maintenant
+    }
+    if (posMaison) { var s0 = soleil(d, posMaison.latitude, posMaison.longitude); if (s0.nuitPolaire) return true; if (s0.jourPolaire) return false; return t < s0.lever || t >= s0.coucher; }
+    var hh = d.getHours(); return hh < 8 || hh >= 18;
+  }
+  function libelleMeteo(c, nuit) {
+    if (nuit && (c === 'sunny' || c === 'clear-night')) return 'Nuit claire';
+    if (nuit && c === 'partlycloudy') return 'Quelques nuages';
+    if (!nuit && c === 'clear-night') return 'Ensoleillé';
+    return METEO[c] || c;
+  }
+  // Petites icônes dessinées (mêmes partout, comme sur iPhone)
+  function icoMeteo(c, nuit, t) {
+    t = t || 22;
+    var nuage = '<path d="M9.5 26h14a5.6 5.6 0 0 0 .7-11.15A7.6 7.6 0 0 0 9.8 16.4 4.85 4.85 0 0 0 9.5 26z" fill="#e5e5ea"/>';
+    var nuageG = '<path d="M9.5 24h14a5.6 5.6 0 0 0 .7-11.15A7.6 7.6 0 0 0 9.8 14.4 4.85 4.85 0 0 0 9.5 24z" fill="#c7c7cc"/>';
+    var soleilS = function (cx, cy, r) { var g = ''; for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4; g += '<line x1="' + (cx + Math.cos(a) * (r + 2.5)).toFixed(1) + '" y1="' + (cy + Math.sin(a) * (r + 2.5)).toFixed(1) + '" x2="' + (cx + Math.cos(a) * (r + 5)).toFixed(1) + '" y2="' + (cy + Math.sin(a) * (r + 5)).toFixed(1) + '" stroke="#ffd60a" stroke-width="2.2" stroke-linecap="round"/>'; } return g + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ffd60a"/>'; };
+    var lune = function (cx, cy, r) { return '<path d="M' + (cx + r * .35) + ' ' + (cy - r) + 'A' + r + ' ' + r + ' 0 1 0 ' + (cx + r) + ' ' + (cy + r * .45) + 'A' + (r * .82) + ' ' + (r * .82) + ' 0 0 1 ' + (cx + r * .35) + ' ' + (cy - r) + 'z" fill="#f2f2f7"/>'; };
+    var g;
+    if (c === 'sunny' || c === 'clear-night') g = nuit ? lune(15, 16, 9) : soleilS(16, 16, 6.5);
+    else if (c === 'partlycloudy') g = (nuit ? lune(11, 11, 6.5) : soleilS(11, 11, 4.6)) + nuage;
+    else if (c === 'cloudy' || c === 'windy' || c === 'windy-variant' || c === 'exceptional') g = '<g transform="translate(-3 -3) scale(.8)">' + nuageG + '</g>' + nuage;
+    else if (c === 'fog') g = '<g fill="none" stroke="#c7c7cc" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h20M4 17h22M7 22h18M10 27h12"/></g>';
+    else if (c === 'snowy' || c === 'snowy-rainy') g = nuageG + '<g fill="#fff"><circle cx="11" cy="28" r="1.7"/><circle cx="17" cy="29" r="1.7"/><circle cx="23" cy="28" r="1.7"/></g>';
+    else if (/lightning/.test(c)) g = nuageG + '<path d="M17 21l-4 6h4l-2 5 6-7h-4l2-4z" fill="#ffd60a"/>';
+    else if (c === 'hail') g = nuageG + '<g fill="#e5e5ea"><circle cx="12" cy="28" r="2"/><circle cx="20" cy="29" r="2"/></g>';
+    else g = nuageG + '<g stroke="#64d2ff" stroke-width="2.3" stroke-linecap="round"><path d="M11.5 26.5l-1.3 3.5M17 26.5l-1.3 3.5M22.5 26.5l-1.3 3.5"/></g>';   // pluie
+    return '<svg class="wxi" width="' + t + '" height="' + t + '" viewBox="0 0 32 32">' + g + '</svg>';
+  }
   function pluvieux(f) {
     var c = f.condition || '';
     return /rain|pouring|lightning|hail|snowy/.test(c) || (f.precipitation_probability != null ? f.precipitation_probability >= 50 : (f.precipitation || 0) >= 0.3);
   }
   function dessinerMeteo() {
-    var el = $('meteo');
+    var el = $('meteo'); if (!el) return;
     var e = meteoId ? etats[meteoId] : meteoExt;
     if (e && (e.state === 'unavailable' || e.state === 'unknown')) e = meteoExt;
     if (!e) { el.innerHTML = '<div class="vide">Météo en cours de chargement…</div>'; if (meteoId && !meteoExtHeure) chargerMeteoExt(); return; }
-    var m = METEO[e.state] || ['🌡️', e.state];
-    var tmp = attr(e, 'temperature');
-    var nuitMaintenant = e.state === 'clear-night';
-    var resume = 'Pas de pluie prévue';
-    var heures = '';
+    el.className = 'card wx2';
+    var maint = new Date(), nuitNow = e.is_day != null ? !e.is_day : estNuit(maint);
+    var tmp = attr(e, 'temperature'), resume = '', cases = '', temps = [], pluieH = null;
     if (previsions && previsions.length) {
-      var maintenant = Date.now(), pluieH = null, n = 0;
-      for (var i = 0; i < previsions.length && i < 14; i++) {
-        var f = previsions[i], d = new Date(f.datetime);
-        if (d.getTime() < maintenant - 3600000) continue;
-        if (pluieH === null && pluvieux(f) && d.getTime() - maintenant < 12 * 3600000) pluieH = d.getHours();
-        if (n < 6 && (n === 0 || i % 2 === 0)) {
-          var mm = METEO[f.condition] || ['·', ''];
-          var p = f.precipitation_probability != null ? (f.precipitation_probability >= 20 ? f.precipitation_probability + ' %' : '') :
-                  ((f.precipitation || 0) >= 0.1 ? String(Math.round(f.precipitation * 10) / 10).replace('.', ',') + ' mm' : '');
-          heures += '<div class="h">' + d.getHours() + 'h<i>' + mm[0] + '</i><b>' + Math.round(f.temperature) + '°</b><span class="p">' + (p || '&nbsp;') + '</span></div>';
-          n++;
-        }
-      }
-      if (pluvieux({ condition: e.state })) resume = '<span class="pluie">Il pleut</span>';
-      else if (pluieH !== null) resume = '<span class="pluie">Pluie vers ' + pluieH + ' h</span>';
-    } else if (pluvieux({ condition: e.state })) resume = '<span class="pluie">Il pleut</span>';
-    el.innerHTML = '<div class="wxnow"><span class="e">' + m[0] + '</span><span class="t">' + (tmp != null ? Math.round(tmp) + '°' : '') + '</span>' +
-      '<div class="s">Dehors<br>' + resume + '</div></div><div class="hours">' + (heures || '<span class="vide">' + esc(m[1]) + '</span>') + '</div>';
-    void nuitMaintenant;
+      var heureCourante = new Date(maint); heureCourante.setMinutes(0, 0, 0);
+      var liste = previsions.filter(function (f) { return new Date(f.datetime).getTime() >= heureCourante.getTime(); });
+      // Prévisions toutes les heures sur 12 h (si la source donne un pas plus large, on prend ce qu'elle donne)
+      liste = liste.filter(function (f) { return new Date(f.datetime).getTime() < heureCourante.getTime() + 12.5 * 3600000; }).slice(0, 12);
+      liste.forEach(function (f, i) {
+        var d = new Date(f.datetime), nuit = estNuit(d, f), tf = (i === 0 && tmp != null) ? tmp : f.temperature;
+        temps.push(f.temperature);
+        if (pluieH === null && i > 0 && pluvieux(f)) pluieH = d.getHours();
+        var pp = f.precipitation_probability != null ? f.precipitation_probability : null;
+        var pTxt = pp != null ? (pp >= 20 ? Math.round(pp / 10) * 10 + '%' : '') : ((f.precipitation || 0) >= 0.2 ? String(Math.round(f.precipitation * 10) / 10).replace('.', ',') + ' mm' : '');
+        cases += '<div class="hh' + (i === 0 ? ' now' : '') + '"><span class="hh-h">' + (i === 0 ? 'Maint.' : d.getHours() + 'h') + '</span>' +
+          '<span class="hh-i">' + icoMeteo(f.condition, nuit, 22) + '</span><span class="hh-p">' + (pTxt || '&nbsp;') + '</span><b>' + Math.round(tf) + '°</b></div>';
+      });
+    }
+    if (pluvieux({ condition: e.state })) resume = '<span class="pluie">Il pleut en ce moment</span>';
+    else if (pluieH !== null) resume = '<span class="pluie">Pluie prévue vers ' + pluieH + ' h</span>';
+    else if (cases) resume = 'Pas de pluie d’ici 12 h';
+    var mm = temps.length ? '<div class="wx-mm"><span>Max <b>' + Math.round(Math.max.apply(null, temps)) + '°</b></span><span>Min <b>' + Math.round(Math.min.apply(null, temps)) + '°</b></span></div>' : '';
+    el.innerHTML = '<div class="wx-haut"><span class="wx-ic">' + icoMeteo(e.state, nuitNow, 40) + '</span><span class="wx-t">' + (tmp != null ? Math.round(tmp) + '°' : '') + '</span>' +
+      '<div class="wx-d"><b>' + esc(libelleMeteo(e.state, nuitNow)) + '</b><span>' + (resume || 'Dehors') + '</span></div>' + mm + '</div>' +
+      (cases ? '<div class="wx-h">' + cases + '</div>' : '');
   }
 
   /* ---------- Ambiances ---------- */
@@ -888,30 +939,25 @@
     dessinerPomodoro();
   }
   function dessinerPomodoro() {
-    var el = $('pomodoro');
-    var R = 36, L = 2 * Math.PI * R;
-    var reste, total, couleur = '#5e5ce6';
+    var el = $('pomodoro'); if (!el) return;
+    var R = 15, L = 2 * Math.PI * R, reste, total, couleur = '#bf5af2';
     if (pomo.actif) {
       reste = pomo.pause != null ? pomo.pause : Math.max(0, pomo.fin - Date.now());
       total = (pomo.phase === 'travail' ? PO.travail : PO.pause) * 60000;
       if (pomo.phase === 'pause') couleur = '#30d158';
     } else { reste = PO.travail * 60000; total = reste; }
-    var frac = total ? reste / total : 0;
-    var min = Math.floor(reste / 60000), sec = Math.floor((reste % 60000) / 1000);
-    var anneau = '<div class="anneau"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="' + R + '" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/>' +
-      '<circle cx="42" cy="42" r="' + R + '" fill="none" stroke="' + couleur + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + L + '" stroke-dashoffset="' + (L * (1 - frac)) + '"/></svg>' +
-      '<div class="tps">' + deux(min) + ':' + deux(sec) + '</div></div>';
+    var frac = total ? reste / total : 0, min = Math.floor(reste / 60000), sec = Math.floor((reste % 60000) / 1000);
+    var anneau = '<span class="li-ic pomo-ic"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="' + R + '" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3.5"/><circle cx="18" cy="18" r="' + R + '" fill="none" stroke="' + couleur + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + L + '" stroke-dashoffset="' + (L * (1 - frac)) + '" transform="rotate(-90 18 18)"/></svg><b>🍅</b></span>';
     var titre, sous, btns;
-    if (!pomo.actif) {
-      titre = 'Prêt à te concentrer ?'; sous = PO.travail + ' min de travail, ' + PO.pause + ' min de pause, ' + PO.tours + ' fois';
-      btns = '<button class="b b-violet" data-act="pomo-go">' + 'Démarrer</button>';
-    } else {
-      titre = (pomo.phase === 'travail' ? 'Concentration' : 'Pause') + ' · ' + pomo.tour + ' / ' + PO.tours;
-      sous = pomo.pause != null ? 'En pause' : (pomo.phase === 'travail' ? 'Ambiance « ' + (PO.ambiance_au_debut || 'Travail') + ' » activée' : 'Lève-toi, bois un verre d’eau');
-      btns = '<button class="b b-violet" data-act="pomo-pause">' + (pomo.pause != null ? 'Reprendre' : 'Pause') + '</button><button class="b b-gris" data-act="pomo-stop">Arrêter</button>';
+    if (!pomo.actif) { titre = 'Pomodoro'; sous = PO.travail + ' min · pause ' + PO.pause + ' min · ' + PO.tours + ' fois'; btns = '<button class="ok-btn violet" data-act="pomo-go">Démarrer</button>'; }
+    else {
+      titre = (pomo.phase === 'travail' ? 'Concentration ' : 'Pause ') + deux(min) + ':' + deux(sec);
+      sous = pomo.pause != null ? 'En pause · tour ' + pomo.tour + ' / ' + PO.tours : (pomo.phase === 'travail' ? 'Tour ' + pomo.tour + ' / ' + PO.tours : 'Lève-toi, bois un verre d’eau');
+      btns = '<button class="chip" data-act="pomo-pause">' + (pomo.pause != null ? 'Reprendre' : 'Pause') + '</button><button class="chip gris" data-act="pomo-stop">Arrêter</button>';
     }
-    el.innerHTML = anneau + '<div class="txt"><div class="lbl" style="margin:0">Pomodoro</div><div class="t1">' + titre + '</div><div class="t2">' + sous + '</div></div><div class="btns">' + btns + '</div>';
+    el.innerHTML = '<div class="ligne">' + anneau + '<div class="li-corps"><div class="li-t">' + titre + '</div><div class="li-s">' + sous + '</div></div><div class="li-btns">' + btns + '</div></div>';
   }
+
 
   var audio = null;
   function bip(fois) {
@@ -944,24 +990,31 @@
   function jour() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function litres(ml) { return String(Math.round(ml / 100) / 10).replace('.', ','); }
 
+  /* ---------- Une ligne « à faire » : même forme partout (bouton « C'est fait ») ---------- */
+  function ligneTache(o) {
+    return '<div class="ligne tache' + (o.fait ? ' fait' : '') + '"><span class="li-ic" style="background:' + o.fond + '">' + o.ic + '</span>' +
+      '<div class="li-corps"><div class="li-t">' + esc(o.titre) + '</div><div class="li-s' + (o.urgent && !o.fait ? ' urgent' : '') + '">' + esc(o.sous) + '</div></div>' +
+      (o.fait ? '<button class="fait-btn" data-act="' + o.act + '" data-v="0"' + (o.data || '') + ' aria-label="Annuler">' + ic('check', 15) + 'Fait</button>'
+              : '<button class="ok-btn" data-act="' + o.act + '" data-v="1"' + (o.data || '') + '>C’est fait</button>') + '</div>';
+  }
+
   /* ---------- Eau bue, en litres (remise à zéro chaque jour, gardée sur la tablette) ---------- */
   function eauListe() { return lireLocal('maison_eau_ml_' + jour()) || []; }
   function dessinerEau() {
     var el = $('eau'); if (!el) return;
-    if (document.activeElement && document.activeElement.id === 'eau-libre') return;   // ne pas effacer la saisie en cours
     var obj = C.eau_objectif_ml || 2000, l = eauListe(), ml = l.reduce(function (a, b) { return a + b; }, 0), pc = Math.min(100, Math.round(ml / obj * 100)), fait = ml >= obj;
-    el.className = 'card eau' + (fait ? ' fait' : '');
-    el.innerHTML = '<div class="eau-haut"><span class="eau-ic">💧</span><div class="eau-txt"><div class="t1">' + (fait ? 'Bien hydraté·e 🎉' : 'Eau bue') + '</div><div class="t2"><b>' + litres(ml) + ' L</b> sur ' + litres(obj) + ' L</div></div>' +
-      (l.length ? '<button class="eau-moins" data-act="eau-moins" aria-label="Annuler le dernier ajout">↺</button>' : '') + '</div>' +
-      '<div class="jauge"><i style="width:' + pc + '%"></i><span>' + pc + ' %</span></div>' +
-      '<div class="eau-btns"><button class="eb" data-act="eau-plus" data-ml="250">+ Verre<small>250 mL</small></button><button class="eb" data-act="eau-plus" data-ml="500">+ 0,5 L</button><button class="eb" data-act="eau-plus" data-ml="1000">+ 1 L</button>' +
-      '<span class="eau-libre"><input id="eau-libre" type="number" inputmode="numeric" min="0" step="50" placeholder="mL"><button class="eb ok" data-act="eau-libre">OK</button></span></div>';
+    el.className = 'bloc' + (fait ? ' fait' : '');
+    el.innerHTML = '<div class="ligne"><span class="li-ic" style="background:rgba(100,210,255,.16)">💧</span><div class="li-corps">' +
+      '<div class="li-haut"><span class="li-t">' + (fait ? 'Eau · objectif atteint 🎉' : 'Eau') + '</span><span class="li-val"><b>' + litres(ml) + '</b> / ' + litres(obj) + ' L</span></div>' +
+      '<div class="mini-jauge eau-j"><i style="width:' + pc + '%"></i></div>' +
+      '<div class="chips"><button class="chip" data-act="eau-plus" data-ml="250">+ Verre</button><button class="chip" data-act="eau-plus" data-ml="500">+ 0,5 L</button><button class="chip" data-act="eau-plus" data-ml="1000">+ 1 L</button>' +
+      '<button class="chip gris" data-act="eau-autre">Autre…</button>' + (l.length ? '<button class="chip gris" data-act="eau-moins" aria-label="Annuler le dernier ajout">↺</button>' : '') + '</div></div></div>';
   }
-  function ajouterEau(ml, btn) {
+  function ajouterEau(ml) {
     if (!(ml > 0) || ml > 5000) { toast('Indique une quantité en mL, par exemple 330'); return; }
     var obj = C.eau_objectif_ml || 2000, l = eauListe(), avant = l.reduce(function (a, b) { return a + b; }, 0);
     l.push(ml); ecrireLocal('maison_eau_ml_' + jour(), l);
-    var apres = avant + ml; if (document.activeElement) document.activeElement.blur(); dessinerEau();
+    var apres = avant + ml; dessinerEau();
     if (avant < obj && apres >= obj) { toast('Objectif atteint, bravo ! 🎉💧'); fete($('eau')); bip(2); }
     else if (avant < obj / 2 && apres >= obj / 2) toast('À mi-chemin, continue 💪');
     else toast('+' + (ml >= 1000 ? litres(ml) + ' L' : ml + ' mL') + ' 💧');
@@ -977,79 +1030,58 @@
   }
   function dessinerPas() {
     var el = $('pas'); if (!el) return;
-    var obj = C.pas_objectif || 10000, id = pasId(), e = id ? etats[id] : null, n = e ? parseInt(e.state, 10) : NaN;
-    if (!e || isNaN(n)) {
-      el.className = 'card pas';
-      el.innerHTML = '<div class="eau-haut"><span class="eau-ic">👟</span><div class="eau-txt"><div class="t1">Pas</div><div class="t2">Objectif ' + obj.toLocaleString('fr-FR') + '</div></div></div><div class="aide-pas">Active le capteur « Pas » dans l’app Home Assistant de ton iPhone : Réglages › Companion App › Capteurs.</div>';
-      return;
-    }
-    var pc = Math.min(100, Math.round(n / obj * 100)), fait = n >= obj;
-    el.className = 'card pas' + (fait ? ' fait' : '');
-    el.innerHTML = '<div class="eau-haut"><span class="eau-ic">👟</span><div class="eau-txt"><div class="t1">' + (fait ? 'Objectif de pas atteint 🎉' : 'Pas') + '</div><div class="t2"><b>' + n.toLocaleString('fr-FR') + '</b> sur ' + obj.toLocaleString('fr-FR') + '</div></div></div>' +
-      '<div class="jauge pas-j"><i style="width:' + pc + '%"></i><span>' + pc + ' %</span></div>';
+    var obj = C.pas_objectif || 10000, id = pasId(), e = id ? etats[id] : null, n = e ? parseInt(e.state, 10) : NaN, ok = e && !isNaN(n);
+    var pc = ok ? Math.min(100, Math.round(n / obj * 100)) : 0, fait = ok && n >= obj;
+    el.className = 'bloc' + (fait ? ' fait' : '');
+    el.innerHTML = '<div class="ligne"><span class="li-ic" style="background:rgba(255,159,10,.16)">👟</span><div class="li-corps">' +
+      '<div class="li-haut"><span class="li-t">' + (fait ? 'Pas · objectif atteint 🎉' : 'Pas') + '</span><span class="li-val">' + (ok ? '<b>' + n.toLocaleString('fr-FR') + '</b> / ' : '') + obj.toLocaleString('fr-FR') + '</span></div>' +
+      '<div class="mini-jauge pas-j"><i style="width:' + pc + '%"></i></div>' +
+      (ok ? '' : '<div class="li-s">Active « Pas » dans l’app Home Assistant de l’iPhone</div>') + '</div></div>';
     if (fait && !pasFete) { pasFete = true; ecrireLocal('maison_pas_fete_' + jour(), true); toast('10 000 pas, bravo ! 👟🎉'); fete(el); }
-  }
-
-  /* ---------- Révisions : objectifs du jour à cocher ---------- */
-  function objectifs() {
-    var base = (C.revisions || ['Faire mes ancrages', 'Revoir un cours', 'Faire une série de QCM']).map(function (t) { return { t: t, perso: false }; });
-    return base.concat((lireLocal('maison_revi_perso') || []).map(function (t) { return { t: t, perso: true }; }));
-  }
-  function dessinerRevisions() {
-    var el = $('revisions'); if (!el) return;
-    if (document.activeElement && document.activeElement.id === 'revi-champ') return;
-    var l = objectifs(), coche = lireLocal('maison_revi_' + jour()) || {}, n = l.filter(function (o) { return coche[o.t]; }).length, tout = l.length && n === l.length;
-    el.className = 'card revi' + (tout ? ' fait' : '');
-    var h = '<div class="eau-haut"><span class="eau-ic revi-ic">📚</span><div class="eau-txt"><div class="t1">' + (tout ? 'Tout est fait, bravo ! 🎉' : 'Mes objectifs du jour') + '</div><div class="t2">' + n + ' / ' + l.length + (tout ? ' · profite de ta soirée' : ' · un pas après l’autre') + '</div></div></div>';
-    h += l.map(function (o, i) {
-      var ok = !!coche[o.t];
-      return '<div class="obj' + (ok ? ' ok' : '') + '"><button class="obj-c" data-act="revi" data-i="' + i + '"><span class="coche">' + (ok ? ic('check', 16) : '') + '</span><span class="obj-t">' + esc(o.t) + '</span></button>' +
-        (o.perso ? '<button class="obj-x" data-act="revi-suppr" data-i="' + i + '" aria-label="Retirer">' + ic('close', 13) + '</button>' : '') + '</div>';
-    }).join('');
-    h += '<div class="revi-ajout"><input id="revi-champ" type="text" placeholder="Ajouter un objectif…" maxlength="60"><button class="eb ok" data-act="revi-ajout">+</button></div>';
-    el.innerHTML = h;
-  }
-  function ajouterObjectif() {
-    var c = $('revi-champ'), v = c ? c.value.trim() : ''; if (!v) return;
-    var p = lireLocal('maison_revi_perso') || []; if (p.indexOf(v) < 0) p.push(v); ecrireLocal('maison_revi_perso', p);
-    c.value = ''; c.blur(); dessinerRevisions();
   }
 
   /* ---------- Séance de sport du jour ---------- */
   function dessinerSport() {
     var el = $('sport'); if (!el) return;
     if (C.sport === false) { el.innerHTML = ''; return; }
-    var fait = lireLocal('maison_sport_' + jour());
-    el.innerHTML = '<div class="card med sport' + (fait ? ' fait' : '') + '"><span class="pil">' + (fait ? ic('check', 20) : '🏃') + '</span><div class="txt"><div class="t1">Séance de sport aujourd’hui</div><div class="t2">' + (fait ? 'C’est fait, bravo ! 💪' : 'Pas encore faite') + '</div></div>' +
-      (fait ? '<button class="eau-moins" data-act="sport-annuler" aria-label="Annuler">↺</button>' : '<button class="b b-vert" data-act="sport-ok">C’est fait</button>') + '</div>';
+    var fait = !!lireLocal('maison_sport_' + jour());
+    el.innerHTML = ligneTache({ ic: '🏃', fond: 'rgba(48,209,88,.16)', titre: 'Séance de sport', sous: fait ? 'Bravo, c’est fait 💪' : 'Aujourd’hui', fait: fait, act: 'sport' });
+  }
+
+  /* ---------- Révisions : objectifs du jour, même forme ---------- */
+  function objectifs() {
+    var r = C.revisions, anciens = ['Faire mes ancrages|Revoir un cours|Faire une série de QCM', 'Ancrages|Revoir un cours|Série de QCM'];
+    if (!r || anciens.indexOf(r.join('|')) >= 0) r = ['Faire mes ancrages', 'Suivre mon programme de révision du jour'];   // ancienne liste d'exemple → sa liste à elle
+    var base = r.map(function (t) { return { t: t, perso: false }; });
+    return base.concat((lireLocal('maison_revi_perso') || []).map(function (t) { return { t: t, perso: true }; }));
+  }
+  function icoObjectif(t) { return /ancrage/i.test(t) ? '⚓' : /qcm/i.test(t) ? '✅' : /programme|planning/i.test(t) ? '🗓️' : /cours|fiche/i.test(t) ? '📖' : /flash|carte/i.test(t) ? '🧠' : '📝'; }
+  function dessinerRevisions() {
+    var el = $('revisions'); if (!el) return;
+    var l = objectifs(), coche = lireLocal('maison_revi_' + jour()) || {}, n = l.filter(function (o) { return coche[o.t]; }).length;
+    var cpt = $('revi-compte'); if (cpt) cpt.textContent = l.length ? n + ' / ' + l.length + (n === l.length ? ' 🎉' : '') : '';
+    el.innerHTML = l.map(function (o, i) {
+      return ligneTache({ ic: icoObjectif(o.t), fond: 'rgba(191,90,242,.16)', titre: o.t, sous: coche[o.t] ? 'Fait aujourd’hui' : 'À faire aujourd’hui', fait: !!coche[o.t], act: 'revi', data: ' data-i="' + i + '"' });
+    }).join('');
+  }
+  function eauLibre() { var v0 = parseInt(($('eau-libre') || {}).value, 10); if (v0 > 0) { fermerSheet(); ajouterEau(v0); } else toast('Indique une quantité en mL'); }
+  function ajouterObjectif() {
+    var c = $('revi-champ'), v = c ? c.value.trim() : ''; if (!v) return;
+    var p = lireLocal('maison_revi_perso') || []; if (p.indexOf(v) < 0) p.push(v); ecrireLocal('maison_revi_perso', p);
+    dessinerRevisions(); rafraichirSheet(); toast('Objectif ajouté ✨');
   }
 
   /* ---------- Médicaments ---------- */
   function cleJour() { var d = new Date(); return 'maison_med_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function dessinerMedicaments() {
-    var el = $('medicaments');
+    var el = $('medicaments'); if (!el) return;
     var liste = C.medicaments || [];
     if (!liste.length) { el.innerHTML = ''; return; }
-    if (lireLocal('maison_med_cache')) {
-      // Rappel réduit : un petit bouton 💊 pour le réafficher
-      var pr = lireLocal(cleJour()) || {}, mt = new Date(), mi = mt.getHours() * 60 + mt.getMinutes(), du = false;
-      liste.forEach(function (m) { var q = m.heure.split(':'); if (!pr[m.nom] && mi >= parseInt(q[0], 10) * 60 + parseInt(q[1] || '0', 10)) du = true; });
-      el.innerHTML = '<button class="med-mini' + (du ? ' du' : '') + '" data-act="med-montrer"><span>💊</span>Médicaments</button>';
-      return;
-    }
-    var pris = lireLocal(cleJour()) || {};
-    var maintenant = new Date(), minutes = maintenant.getHours() * 60 + maintenant.getMinutes();
-    var prochain = null;
+    var pris = lireLocal(cleJour()) || {}, mt = new Date(), minutes = mt.getHours() * 60 + mt.getMinutes(), prochain = null;
     for (var i = 0; i < liste.length; i++) { if (!pris[liste[i].nom]) { prochain = liste[i]; break; } }
-    var x = '<button class="x" data-act="med-cacher" aria-label="Cacher">' + ic('close', 16) + '</button>';
-    if (!prochain) {
-      el.innerHTML = '<div class="card med fait"><span class="pil">' + ic('check', 20) + '</span><div class="txt"><div class="t1">Médicaments</div><div class="t2">Tout est pris aujourd’hui</div></div>' + x + '</div>';
-      return;
-    }
-    var hm = prochain.heure.split(':'), mn = parseInt(hm[0], 10) * 60 + parseInt(hm[1] || '0', 10);
-    var sous = minutes >= mn ? '<div class="t2 urgent">À prendre maintenant (' + esc(prochain.heure) + ')</div>' : '<div class="t2">Vers ' + esc(prochain.heure) + '</div>';
-    el.innerHTML = '<div class="card med"><span class="pil">' + ic('pill', 20) + '</span><div class="txt"><div class="t1">' + esc(prochain.nom) + '</div>' + sous + '</div>' +
-      '<button class="b b-rose" data-act="med-pris" data-nom="' + esc(prochain.nom) + '">J’ai pris</button>' + x + '</div>';
+    if (!prochain) { var der = liste[liste.length - 1]; el.innerHTML = ligneTache({ ic: '💊', fond: 'rgba(255,55,95,.16)', titre: 'Médicaments', sous: 'Tout est pris aujourd’hui', fait: true, act: 'med', data: ' data-nom="' + esc(der.nom) + '"' }); return; }
+    var hm = prochain.heure.split(':'), mn = parseInt(hm[0], 10) * 60 + parseInt(hm[1] || '0', 10), du = minutes >= mn;
+    el.innerHTML = ligneTache({ ic: '💊', fond: 'rgba(255,55,95,.16)', titre: prochain.nom, sous: du ? 'À prendre maintenant (' + prochain.heure + ')' : 'Vers ' + prochain.heure, urgent: du, fait: false, act: 'med', data: ' data-nom="' + esc(prochain.nom) + '"' });
   }
 
   /* ------------------------------------------------------------------
@@ -1168,12 +1200,19 @@
       if (ag.sum) h += '<div class="aide">' + esc(ag.sum) + '</div>';
       h += '<div class="liste-ent"><div><span>Quand</span><span>' + esc(ag.quand || '-') + '</span></div><div><span>Dernier passage</span><span>' + esc(ag.dernier || '-') + '</span></div><div><span>Prochain</span><span>' + esc(ag.prochain || '-') + '</span></div></div>';
       h += '<div class="rang" style="margin-top:12px"><button class="b b-gris" data-act="vprojet" data-id="' + esc(ag.p || '') + '">‹ ' + esc(pj.full || 'Retour') + '</button></div>';
+    } else if (s.type === 'eau') {
+      h += '<h3>💧 Ajouter de l’eau</h3><div class="sous">Quantité bue, en millilitres</div>';
+      h += '<div class="rang"><input class="champ" id="eau-libre" type="number" inputmode="numeric" min="0" step="50" placeholder="Par exemple 330"><button class="b b-violet" data-act="eau-libre">Ajouter</button></div>';
+      h += '<div class="rang">' + [150, 330, 750].map(function (v) { return '<button class="b b-gris" data-act="eau-plus" data-ml="' + v + '">' + v + ' mL</button>'; }).join('') + '</div>';
+    } else if (s.type === 'objectifs') {
+      h += '<h3>📚 Mes objectifs de révision</h3><div class="sous">Ils reviennent chaque jour, à valider avec « C’est fait »</div>';
+      h += objectifs().map(function (o, i) { return '<div class="obj-l"><span>' + icoObjectif(o.t) + ' ' + esc(o.t) + '</span>' + (o.perso ? '<button class="chip gris" data-act="revi-suppr" data-i="' + i + '">Retirer</button>' : '<small>de base</small>') + '</div>'; }).join('');
+      h += '<div class="rang" style="margin-top:12px"><input class="champ" id="revi-champ" type="text" maxlength="40" placeholder="Nouvel objectif"><button class="b b-violet" data-act="revi-ajout">Ajouter</button></div>';
     } else if (s.type === 'reglages') {
       h += '<h3>Réglages</h3><div class="sous">' + (jeton() ? 'Reliée avec une clé' : (sessionHA() ? 'Reliée automatiquement par ta connexion Home Assistant' : 'Pas encore reliée')) + '</div>';
       h += '<label>Clé d’accès (facultatif)</label><input class="champ" id="champ-jeton" type="password" placeholder="Colle ta clé ici" value="' + (jeton() ? '••••••••••••' : '') + '">';
       h += '<div class="aide">Crée-la dans Home Assistant : ton profil (rond en bas à gauche) › onglet Sécurité › Jetons d’accès longue durée › Créer un jeton. Utile seulement si la connexion automatique ne marche pas. Elle reste uniquement sur cette tablette.</div>';
       h += '<div class="rang"><button class="b b-violet" data-act="jeton-ok">Enregistrer</button><button class="b b-gris" data-act="jeton-effacer">Effacer la clé</button></div>';
-      if (lireLocal('maison_med_cache')) h += '<div class="rang"><button class="b b-gris" data-act="med-montrer">Réafficher le rappel de médicaments</button></div>';
       h += '<label>Appareils trouvés</label><div class="liste-ent">';
       Object.keys(app).forEach(function (k) {
         h += '<div><span>' + esc(app[k].conf.nom) + '</span>' + (app[k].id ? '<code class="ok">' + esc(app[k].id) + '</code>' : '<span class="ko">pas encore trouvé</span>') + '</div>';
@@ -1223,28 +1262,31 @@
       case 'pomo-go': pomoDemarrer(); break;
       case 'pomo-pause': pomoPause(); break;
       case 'pomo-stop': pomoArreter(); break;
-      case 'eau-plus': ajouterEau(parseInt(t.getAttribute('data-ml'), 10)); break;
-      case 'eau-libre': ajouterEau(parseInt(($('eau-libre') || {}).value, 10)); break;
+      case 'eau-plus': if (sheetOuverte && sheetOuverte.type === 'eau') fermerSheet(); ajouterEau(parseInt(t.getAttribute('data-ml'), 10)); break;
+      case 'eau-autre': ouvrirSheet('eau'); setTimeout(function () { var c = $('eau-libre'); if (c) c.focus(); }, 60); break;
+      case 'eau-libre': eauLibre(); break;
       case 'eau-moins': var le = eauListe(); le.pop(); ecrireLocal('maison_eau_ml_' + jour(), le); dessinerEau(); toast('Dernier ajout annulé'); break;
-      case 'sport-ok': ecrireLocal('maison_sport_' + jour(), Date.now()); dessinerSport(); toast('Séance faite, trop fort·e ! 💪🎉'); fete($('sport')); bip(2); break;
+      case 'sport':
+        if (t.getAttribute('data-v') === '1') { ecrireLocal('maison_sport_' + jour(), Date.now()); dessinerSport(); toast('Séance faite, trop fort·e ! 💪🎉'); fete($('sport')); bip(2); }
+        else { ecrireLocal('maison_sport_' + jour(), false); dessinerSport(); }
+        break;
       case 'revi':
         var ob = objectifs()[parseInt(t.getAttribute('data-i'), 10)], cj = lireLocal('maison_revi_' + jour()) || {};
-        if (!ob) break; cj[ob.t] = !cj[ob.t]; ecrireLocal('maison_revi_' + jour(), cj);
-        var tous = objectifs().every(function (o) { return cj[o.t]; });
+        if (!ob) break; cj[ob.t] = t.getAttribute('data-v') === '1'; ecrireLocal('maison_revi_' + jour(), cj);
         dessinerRevisions();
-        if (cj[ob.t]) { if (tous) { toast('Tous tes objectifs sont faits, bravo ! 🎉'); fete($('revisions')); bip(2); } else toast('Bien joué ✨'); }
+        if (cj[ob.t]) { if (objectifs().every(function (o) { return cj[o.t]; })) { toast('Tous tes objectifs sont faits, bravo ! 🎉'); fete($('p-revi')); bip(2); } else { toast('Bien joué ✨'); fete($('revisions')); } }
         break;
+      case 'revi-gerer': ouvrirSheet('objectifs'); break;
       case 'revi-ajout': ajouterObjectif(); break;
       case 'revi-suppr':
         var os = objectifs()[parseInt(t.getAttribute('data-i'), 10)], pp = lireLocal('maison_revi_perso') || [];
-        if (os) { ecrireLocal('maison_revi_perso', pp.filter(function (x) { return x !== os.t; })); dessinerRevisions(); }
+        if (os) { ecrireLocal('maison_revi_perso', pp.filter(function (x) { return x !== os.t; })); dessinerRevisions(); rafraichirSheet(); }
         break;
-      case 'sport-annuler': ecrireLocal('maison_sport_' + jour(), false); dessinerSport(); break;
-      case 'med-pris':
-        var p = lireLocal(cleJour()) || {}; p[t.getAttribute('data-nom')] = Date.now(); ecrireLocal(cleJour(), p);
-        toast('C’est noté 👍'); dessinerMedicaments(); break;
-      case 'med-cacher': ecrireLocal('maison_med_cache', true); dessinerMedicaments();  break;
-      case 'med-montrer': ecrireLocal('maison_med_cache', false); dessinerMedicaments(); rafraichirSheet(); break;
+      case 'med':
+        var pm = lireLocal(cleJour()) || {}, nm = t.getAttribute('data-nom');
+        if (t.getAttribute('data-v') === '1') { pm[nm] = Date.now(); ecrireLocal(cleJour(), pm); dessinerMedicaments(); toast('C’est noté 👍'); fete($('medicaments')); }
+        else { delete pm[nm]; ecrireLocal(cleJour(), pm); dessinerMedicaments(); }
+        break;
       case 'fermer': fermerSheet(); break;
       case 'vagent': ouvrirSheet('agent', t.getAttribute('data-id')); break;
       case 'vprojet': ouvrirSheet('village', t.getAttribute('data-id')); break;
@@ -1272,7 +1314,7 @@
     if (act === 'luminosite') $('val-lum').textContent = t.value;
     if (act === 'position') $('val-pos').textContent = t.value;
   });
-  document.addEventListener('keydown', function (ev) { if (ev.target && ev.target.id === 'eau-libre' && ev.key === 'Enter') ajouterEau(parseInt(ev.target.value, 10)); if (ev.target && ev.target.id === 'revi-champ' && ev.key === 'Enter') ajouterObjectif(); });
+  document.addEventListener('keydown', function (ev) { if (ev.target && ev.target.id === 'eau-libre' && ev.key === 'Enter') eauLibre(); if (ev.target && ev.target.id === 'revi-champ' && ev.key === 'Enter') ajouterObjectif(); });
   document.addEventListener('change', function (ev) {
     var t = ev.target, act = t.getAttribute('data-act');
     glisse = false;
