@@ -1,9 +1,9 @@
-/* Tableau de bord Maison — version 20261218-224654 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-225032 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-224654";
-  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <button class=\"verif gris\" id=\"verif\" data-act=\"verif\"></button>\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"bloc-amb\" id=\"bloc-amb\">\n      <div class=\"lbl\">Ambiances</div>\n      <div class=\"amb\" id=\"ambiances\"></div>\n    </div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span><button class=\"p-btn\" data-act=\"sante-gerer\">Modifier</button></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
+  var VERSION = "20261218-225032";
+  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"bloc-amb\" id=\"bloc-amb\">\n      <div class=\"lbl\">Ambiances</div>\n      <div class=\"amb\" id=\"ambiances\"></div>\n    </div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span><button class=\"p-btn\" data-act=\"sante-gerer\">Modifier</button></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
   if (enLigne) setInterval(function () {
@@ -741,41 +741,14 @@
     var t = etat('temperature');
     var detail = (app.porte && app.porte.id ? (etat('porte').state === 'on' ? 'porte ouverte' : 'porte fermée') : '') +
                  (t ? (app.porte && app.porte.id ? ' · ' : '') + nombre(t.state) + '° dedans' : '');
-    // Pastille « La maison est verrouillée » : serrure connectée si elle existe, sinon portes et fenêtres fermées
+    // Pastille de verrouillage : « verrouillée » (point rouge) seulement si une vraie serrure connectée dit « verrouillée »
     var serrures = Object.keys(etats).filter(function (id) { return id.indexOf('lock.') === 0; });
-    var ouvertesS = serrures.filter(function (id) { return etats[id].state !== 'locked'; }).map(function (id) { return (attr(etats[id], 'friendly_name') || 'Serrure') + ' ouverte'; });
-    var raisons = ouvertesS.concat(ouvertes.map(function (n) { return n + ' ouverte'; }));
+    var verrou = serrures.length && serrures.every(function (id) { return etats[id].state === 'locked'; }) && !ouvertes.length;
     var cal = $('calm'), temp = t ? nombre(t.state) + '° dedans' : '';
-    if (raisons.length) {
-      cal.className = 'calm alerte';
-      cal.innerHTML = '<span class="pt"></span><b>La maison n’est pas verrouillée</b><span class="d">' + esc(raisons.length === 1 ? raisons[0] : raisons.length + ' ouvertures') + '</span>';
-    } else {
-      cal.className = 'calm';
-      cal.innerHTML = '<span class="pt"></span><b>La maison est verrouillée</b>' + (temp ? '<span class="d">' + esc(temp) + '</span>' : '');
-    }
-    dessinerVerif();
+    cal.className = 'calm' + (verrou ? ' verrou' : ' ouverte');
+    cal.innerHTML = '<span class="pt"></span><b>' + (verrou ? 'La maison est verrouillée' : 'La maison est ouverte') + '</b>' + (temp ? '<span class="d">' + esc(temp) + '</span>' : '');
   }
 
-  /* ---------- Demandes de vérification des agents (liste « Vérifications » de Home Assistant) ---------- */
-  function verifId() {
-    if (C.verification_entite && etats[C.verification_entite]) return C.verification_entite;
-    var ids = Object.keys(etats).filter(function (id) { return /^todo\..*verif/.test(id); });
-    return ids[0] || null;
-  }
-  function dessinerVerif() {
-    var el = $('verif'); if (!el) return;
-    var id = verifId(), e = id ? etats[id] : null, n = e ? parseInt(e.state, 10) : NaN;
-    if (!e || isNaN(n)) { el.className = 'verif gris'; el.innerHTML = '<span class="pt"></span><b>Vérifications</b><span class="d">à relier</span>'; return; }
-    if (n > 0) { el.className = 'verif rouge'; el.innerHTML = '<span class="pt"></span><b>Demande de vérification</b><span class="nb">' + n + '</span><span class="d">Voir ›</span>'; }
-    else { el.className = 'verif'; el.innerHTML = '<span class="pt"></span><b>Tout est OK</b><span class="d">aucune demande</span>'; }
-  }
-  var verifItems = null;
-  function chargerVerif() {
-    var id = verifId(); verifItems = null; if (!id) return;
-    api('/services/todo/get_items?return_response', { method: 'POST', body: { entity_id: id, status: ['needs_action'] } }).then(function (r) {
-      var res = (r && (r.service_response || r)) || {}; verifItems = ((res[id] || {}).items) || []; rafraichirSheet();
-    }).catch(function () { verifItems = []; rafraichirSheet(); });
-  }
   function deux(n) { return (n < 10 ? '0' : '') + n; }
 
   function dessinerSlots() {
@@ -1257,13 +1230,6 @@
       h += '<div class="rang"><input class="champ" id="eau-libre" type="number" inputmode="numeric" min="0" step="50" placeholder="Par exemple 330"><button class="b b-violet" data-act="eau-libre">Ajouter</button></div>';
       h += '<div class="rang">' + [330, 750, 1000].map(function (v) { return '<button class="b b-gris" data-act="eau-plus" data-ml="' + v + '">' + (v >= 1000 ? '1 L' : v + ' mL') + '</button>'; }).join('') + '</div>';
       if (eauListe().length) h += '<div class="rang"><button class="b b-gris" data-act="eau-moins">↺ Annuler le dernier ajout (' + eauListe()[eauListe().length - 1] + ' mL)</button></div>';
-    } else if (s.type === 'verif') {
-      var vid2 = verifId();
-      h += '<h3>🛎️ Demandes de vérification</h3><div class="sous">Ce que tes agents te demandent de valider</div>';
-      if (!vid2) h += '<div class="aide">Pas encore relié. Dans Home Assistant : Paramètres › Appareils et services › Ajouter › « Liste de tâches locale », nomme-la « Vérifications ». Tes agents y ajoutent une tâche quand ils ont besoin de toi.</div>';
-      else if (verifItems === null) h += '<div class="aide">Chargement…</div>';
-      else if (!verifItems.length) h += '<div class="aide">Rien à valider, tout est OK ✓</div>';
-      else h += verifItems.map(function (x) { return '<div class="obj-l"><span>' + esc(x.summary) + (x.description ? '<br><small>' + esc(x.description) + '</small>' : '') + '</span><button class="ok-btn" data-act="verif-ok" data-uid="' + esc(x.uid || x.summary) + '">C’est fait</button></div>'; }).join('');
     } else if (s.type === 'prises') {
       h += '<h3>💊 Mes prises de médicaments</h3><div class="sous">Active seulement celles de la période. Les autres sont cachées de la page.</div>';
       var lp = prises().slice().sort(function (a, b) { return a.heure < b.heure ? -1 : 1; });
@@ -1344,11 +1310,6 @@
         if (cj[ob.t]) { if (objectifs().every(function (o) { return cj[o.t]; })) { toast('Tous tes objectifs sont faits, bravo ! 🎉'); fete($('p-revi')); bip(2); } else { toast('Bien joué ✨'); fete($('revisions')); } }
         break;
       case 'revi-gerer': ouvrirSheet('objectifs'); break;
-      case 'verif': ouvrirSheet('verif'); chargerVerif(); break;
-      case 'verif-ok':
-        var vid = verifId(), it = t.getAttribute('data-uid');
-        if (vid) service('todo', 'update_item', { entity_id: vid, item: it, status: 'completed' }).then(function () { toast('Validé ✓'); chargerVerif(); }).catch(function () { toast('Pas réussi, réessaie'); });
-        break;
       case 'sante-gerer': ouvrirSheet('prises'); break;
       case 'prise-onoff':
         var lo = prises(), no = t.getAttribute('data-nom'); lo.forEach(function (x) { if (x.nom === no) x.off = !x.off; }); ecrireLocal('maison_prises', lo); dessinerMedicaments(); rafraichirSheet(); break;

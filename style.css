@@ -486,3 +486,5 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
 .verif.gris { background: rgba(255,255,255,.06); }
 .verif.gris .pt { background: #8e8e93; }
 @keyframes pulse-v { 50% { background: rgba(255,69,58,.32); } }
+.calm.ouverte .pt { background: #0a84ff; }
+.calm.verrou .pt { background: #ff453a; }
