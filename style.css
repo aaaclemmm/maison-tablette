@@ -530,3 +530,10 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
   .calm span.d { display: inline; }
   .date { white-space: nowrap; }
 }
+@media (max-width: 600px) {
+  #autos { order: 0; background: rgba(255,255,255,.055); border-radius: 22px; padding: 10px 12px 4px; }
+  #autos .agrid { grid-template-columns: 1fr; grid-gap: 6px; margin-bottom: 8px; }
+  #autos .auto { min-height: 50px; padding: 7px 8px; border-radius: 14px; background: rgba(255,255,255,.05); }
+  #autos .auto .ic { width: 34px; height: 34px; margin-right: 10px; }
+  #autos .auto .go { width: 32px; height: 32px; }
+}
