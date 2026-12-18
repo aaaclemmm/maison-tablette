@@ -1,9 +1,9 @@
-/* Tableau de bord Maison — version 20261218-215338 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-215613 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-215338";
-  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"card pomo\" id=\"pomodoro\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n    <div class=\"card eau\" id=\"eau\"></div>\n    <div id=\"medicaments\"></div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
+  var VERSION = "20261218-215613";
+  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n    <div class=\"lbl sect\">Bien-\u00eatre et sant\u00e9</div>\n    <div class=\"card eau\" id=\"eau\"></div>\n    <div class=\"card pas\" id=\"pas\"></div>\n    <div id=\"sport\"></div>\n    <div id=\"medicaments\"></div>\n    <div class=\"lbl sect\">R\u00e9visions</div>\n    <div class=\"card revi\" id=\"revisions\"></div>\n    <div class=\"card pomo\" id=\"pomodoro\"></div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
   if (enLigne) setInterval(function () {
@@ -699,6 +699,9 @@
       dessinerMeteo();
       dessinerMedicaments();
       dessinerEau();
+      dessinerPas();
+      dessinerSport();
+      dessinerRevisions();
     }
     if (sheetOuverte && !glisse) rafraichirSheet();
   }
@@ -924,20 +927,101 @@
     } catch (e) {}
   }
 
-  /* ---------- Eau bue (remise à zéro chaque jour, gardée sur la tablette) ---------- */
-  function cleEau() { var d = new Date(); return 'maison_eau_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  /* ---------- Fête (petits confettis) ---------- */
+  function fete(el) {
+    var r = el.getBoundingClientRect(), cols = ['#64d2ff', '#30d158', '#ffd60a', '#ff375f', '#bf5af2', '#ff9f0a'];
+    for (var i = 0; i < 36; i++) {
+      var c = document.createElement('span'); c.className = 'confetti';
+      c.style.left = (r.left + r.width * Math.random()) + 'px'; c.style.top = (r.top + r.height / 2) + 'px';
+      c.style.background = cols[i % cols.length];
+      c.style.setProperty('--dx', (Math.random() * 240 - 120) + 'px'); c.style.setProperty('--dy', (-80 - Math.random() * 160) + 'px');
+      c.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg'); c.style.animationDelay = (Math.random() * .15) + 's';
+      document.body.appendChild(c);
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1900); })(c);
+    }
+    el.classList.add('bravo'); setTimeout(function () { el.classList.remove('bravo'); }, 1200);
+  }
+  function jour() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function litres(ml) { return String(Math.round(ml / 100) / 10).replace('.', ','); }
+
+  /* ---------- Eau bue, en litres (remise à zéro chaque jour, gardée sur la tablette) ---------- */
+  function eauListe() { return lireLocal('maison_eau_ml_' + jour()) || []; }
   function dessinerEau() {
     var el = $('eau'); if (!el) return;
-    var obj = C.eau_objectif || 8, n = lireLocal(cleEau()) || 0, fait = n >= obj;
-    var gouttes = '';
-    for (var i = 0; i < Math.max(obj, n); i++) {
-      gouttes += '<svg class="gt' + (i < n ? ' plein' : '') + (i >= obj ? ' bonus' : '') + '" width="16" height="20" viewBox="0 0 16 20"><path d="M8 1C8 1 2 8.2 2 12.6 2 16.1 4.7 19 8 19s6-2.9 6-6.4C14 8.2 8 1 8 1z"/></svg>';
-    }
+    if (document.activeElement && document.activeElement.id === 'eau-libre') return;   // ne pas effacer la saisie en cours
+    var obj = C.eau_objectif_ml || 2000, l = eauListe(), ml = l.reduce(function (a, b) { return a + b; }, 0), pc = Math.min(100, Math.round(ml / obj * 100)), fait = ml >= obj;
     el.className = 'card eau' + (fait ? ' fait' : '');
-    el.innerHTML = '<div class="eau-txt"><div class="t1">' + (fait ? 'Bien hydratée 🎉' : 'Eau') + '</div><div class="t2">' + n + ' / ' + obj + ' verres</div></div>' +
-      '<div class="gouttes">' + gouttes + '</div>' +
-      (n > 0 ? '<button class="eau-moins" data-act="eau-moins" aria-label="Enlever un verre">−</button>' : '') +
-      '<button class="eau-plus" data-act="eau-plus" aria-label="Ajouter un verre">+</button>';
+    el.innerHTML = '<div class="eau-haut"><span class="eau-ic">💧</span><div class="eau-txt"><div class="t1">' + (fait ? 'Bien hydraté·e 🎉' : 'Eau bue') + '</div><div class="t2"><b>' + litres(ml) + ' L</b> sur ' + litres(obj) + ' L</div></div>' +
+      (l.length ? '<button class="eau-moins" data-act="eau-moins" aria-label="Annuler le dernier ajout">↺</button>' : '') + '</div>' +
+      '<div class="jauge"><i style="width:' + pc + '%"></i><span>' + pc + ' %</span></div>' +
+      '<div class="eau-btns"><button class="eb" data-act="eau-plus" data-ml="250">+ Verre<small>250 mL</small></button><button class="eb" data-act="eau-plus" data-ml="500">+ 0,5 L</button><button class="eb" data-act="eau-plus" data-ml="1000">+ 1 L</button>' +
+      '<span class="eau-libre"><input id="eau-libre" type="number" inputmode="numeric" min="0" step="50" placeholder="mL"><button class="eb ok" data-act="eau-libre">OK</button></span></div>';
+  }
+  function ajouterEau(ml, btn) {
+    if (!(ml > 0) || ml > 5000) { toast('Indique une quantité en mL, par exemple 330'); return; }
+    var obj = C.eau_objectif_ml || 2000, l = eauListe(), avant = l.reduce(function (a, b) { return a + b; }, 0);
+    l.push(ml); ecrireLocal('maison_eau_ml_' + jour(), l);
+    var apres = avant + ml; if (document.activeElement) document.activeElement.blur(); dessinerEau();
+    if (avant < obj && apres >= obj) { toast('Objectif atteint, bravo ! 🎉💧'); fete($('eau')); bip(2); }
+    else if (avant < obj / 2 && apres >= obj / 2) toast('À mi-chemin, continue 💪');
+    else toast('+' + (ml >= 1000 ? litres(ml) + ' L' : ml + ' mL') + ' 💧');
+  }
+
+  /* ---------- Pas (capteur de l'app Home Assistant de l'iPhone) ---------- */
+  var pasFete = lireLocal('maison_pas_fete_' + jour());
+  function pasId() {
+    var p = C.pas_entite || 'auto';
+    if (p !== 'auto') return etats[p] ? p : null;
+    var ids = Object.keys(etats).filter(function (id) { var e = etats[id]; return id.indexOf('sensor.') === 0 && (/_steps$/.test(id) || /_pas$/.test(id) || attr(e, 'unit_of_measurement') === 'steps' || attr(e, 'unit_of_measurement') === 'pas'); });
+    return ids[0] || null;
+  }
+  function dessinerPas() {
+    var el = $('pas'); if (!el) return;
+    var obj = C.pas_objectif || 10000, id = pasId(), e = id ? etats[id] : null, n = e ? parseInt(e.state, 10) : NaN;
+    if (!e || isNaN(n)) {
+      el.className = 'card pas';
+      el.innerHTML = '<div class="eau-haut"><span class="eau-ic">👟</span><div class="eau-txt"><div class="t1">Pas</div><div class="t2">Objectif ' + obj.toLocaleString('fr-FR') + '</div></div></div><div class="aide-pas">Active le capteur « Pas » dans l’app Home Assistant de ton iPhone : Réglages › Companion App › Capteurs.</div>';
+      return;
+    }
+    var pc = Math.min(100, Math.round(n / obj * 100)), fait = n >= obj;
+    el.className = 'card pas' + (fait ? ' fait' : '');
+    el.innerHTML = '<div class="eau-haut"><span class="eau-ic">👟</span><div class="eau-txt"><div class="t1">' + (fait ? 'Objectif de pas atteint 🎉' : 'Pas') + '</div><div class="t2"><b>' + n.toLocaleString('fr-FR') + '</b> sur ' + obj.toLocaleString('fr-FR') + '</div></div></div>' +
+      '<div class="jauge pas-j"><i style="width:' + pc + '%"></i><span>' + pc + ' %</span></div>';
+    if (fait && !pasFete) { pasFete = true; ecrireLocal('maison_pas_fete_' + jour(), true); toast('10 000 pas, bravo ! 👟🎉'); fete(el); }
+  }
+
+  /* ---------- Révisions : objectifs du jour à cocher ---------- */
+  function objectifs() {
+    var base = (C.revisions || ['Faire mes ancrages', 'Revoir un cours', 'Faire une série de QCM']).map(function (t) { return { t: t, perso: false }; });
+    return base.concat((lireLocal('maison_revi_perso') || []).map(function (t) { return { t: t, perso: true }; }));
+  }
+  function dessinerRevisions() {
+    var el = $('revisions'); if (!el) return;
+    if (document.activeElement && document.activeElement.id === 'revi-champ') return;
+    var l = objectifs(), coche = lireLocal('maison_revi_' + jour()) || {}, n = l.filter(function (o) { return coche[o.t]; }).length, tout = l.length && n === l.length;
+    el.className = 'card revi' + (tout ? ' fait' : '');
+    var h = '<div class="eau-haut"><span class="eau-ic revi-ic">📚</span><div class="eau-txt"><div class="t1">' + (tout ? 'Tout est fait, bravo ! 🎉' : 'Mes objectifs du jour') + '</div><div class="t2">' + n + ' / ' + l.length + (tout ? ' · profite de ta soirée' : ' · un pas après l’autre') + '</div></div></div>';
+    h += l.map(function (o, i) {
+      var ok = !!coche[o.t];
+      return '<div class="obj' + (ok ? ' ok' : '') + '"><button class="obj-c" data-act="revi" data-i="' + i + '"><span class="coche">' + (ok ? ic('check', 16) : '') + '</span><span class="obj-t">' + esc(o.t) + '</span></button>' +
+        (o.perso ? '<button class="obj-x" data-act="revi-suppr" data-i="' + i + '" aria-label="Retirer">' + ic('close', 13) + '</button>' : '') + '</div>';
+    }).join('');
+    h += '<div class="revi-ajout"><input id="revi-champ" type="text" placeholder="Ajouter un objectif…" maxlength="60"><button class="eb ok" data-act="revi-ajout">+</button></div>';
+    el.innerHTML = h;
+  }
+  function ajouterObjectif() {
+    var c = $('revi-champ'), v = c ? c.value.trim() : ''; if (!v) return;
+    var p = lireLocal('maison_revi_perso') || []; if (p.indexOf(v) < 0) p.push(v); ecrireLocal('maison_revi_perso', p);
+    c.value = ''; c.blur(); dessinerRevisions();
+  }
+
+  /* ---------- Séance de sport du jour ---------- */
+  function dessinerSport() {
+    var el = $('sport'); if (!el) return;
+    if (C.sport === false) { el.innerHTML = ''; return; }
+    var fait = lireLocal('maison_sport_' + jour());
+    el.innerHTML = '<div class="card med sport' + (fait ? ' fait' : '') + '"><span class="pil">' + (fait ? ic('check', 20) : '🏃') + '</span><div class="txt"><div class="t1">Séance de sport aujourd’hui</div><div class="t2">' + (fait ? 'C’est fait, bravo ! 💪' : 'Pas encore faite') + '</div></div>' +
+      (fait ? '<button class="eau-moins" data-act="sport-annuler" aria-label="Annuler">↺</button>' : '<button class="b b-vert" data-act="sport-ok">C’est fait</button>') + '</div>';
   }
 
   /* ---------- Médicaments ---------- */
@@ -1139,10 +1223,23 @@
       case 'pomo-go': pomoDemarrer(); break;
       case 'pomo-pause': pomoPause(); break;
       case 'pomo-stop': pomoArreter(); break;
-      case 'eau-plus':
-        var ne = (lireLocal(cleEau()) || 0) + 1, ob = C.eau_objectif || 8; ecrireLocal(cleEau(), ne); dessinerEau();
-        toast(ne === ob ? 'Objectif atteint, bravo ! 🎉💧' : (ne === Math.ceil(ob / 2) ? 'À mi-chemin, continue 💪' : '+1 verre 💧')); break;
-      case 'eau-moins': ecrireLocal(cleEau(), Math.max(0, (lireLocal(cleEau()) || 0) - 1)); dessinerEau(); break;
+      case 'eau-plus': ajouterEau(parseInt(t.getAttribute('data-ml'), 10)); break;
+      case 'eau-libre': ajouterEau(parseInt(($('eau-libre') || {}).value, 10)); break;
+      case 'eau-moins': var le = eauListe(); le.pop(); ecrireLocal('maison_eau_ml_' + jour(), le); dessinerEau(); toast('Dernier ajout annulé'); break;
+      case 'sport-ok': ecrireLocal('maison_sport_' + jour(), Date.now()); dessinerSport(); toast('Séance faite, trop fort·e ! 💪🎉'); fete($('sport')); bip(2); break;
+      case 'revi':
+        var ob = objectifs()[parseInt(t.getAttribute('data-i'), 10)], cj = lireLocal('maison_revi_' + jour()) || {};
+        if (!ob) break; cj[ob.t] = !cj[ob.t]; ecrireLocal('maison_revi_' + jour(), cj);
+        var tous = objectifs().every(function (o) { return cj[o.t]; });
+        dessinerRevisions();
+        if (cj[ob.t]) { if (tous) { toast('Tous tes objectifs sont faits, bravo ! 🎉'); fete($('revisions')); bip(2); } else toast('Bien joué ✨'); }
+        break;
+      case 'revi-ajout': ajouterObjectif(); break;
+      case 'revi-suppr':
+        var os = objectifs()[parseInt(t.getAttribute('data-i'), 10)], pp = lireLocal('maison_revi_perso') || [];
+        if (os) { ecrireLocal('maison_revi_perso', pp.filter(function (x) { return x !== os.t; })); dessinerRevisions(); }
+        break;
+      case 'sport-annuler': ecrireLocal('maison_sport_' + jour(), false); dessinerSport(); break;
       case 'med-pris':
         var p = lireLocal(cleJour()) || {}; p[t.getAttribute('data-nom')] = Date.now(); ecrireLocal(cleJour(), p);
         toast('C’est noté 👍'); dessinerMedicaments(); break;
@@ -1175,6 +1272,7 @@
     if (act === 'luminosite') $('val-lum').textContent = t.value;
     if (act === 'position') $('val-pos').textContent = t.value;
   });
+  document.addEventListener('keydown', function (ev) { if (ev.target && ev.target.id === 'eau-libre' && ev.key === 'Enter') ajouterEau(parseInt(ev.target.value, 10)); if (ev.target && ev.target.id === 'revi-champ' && ev.key === 'Enter') ajouterObjectif(); });
   document.addEventListener('change', function (ev) {
     var t = ev.target, act = t.getAttribute('data-act');
     glisse = false;
