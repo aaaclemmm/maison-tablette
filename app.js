@@ -1,8 +1,8 @@
-/* Tableau de bord Maison — version 20261218-212311 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-214000 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-212311";
+  var VERSION = "20261218-214000";
   if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"card pomo\" id=\"pomodoro\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n    <div id=\"medicaments\"></div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
@@ -23,6 +23,10 @@
   var CLE_JETON = 'maison_jeton';
   var $ = function (id) { return document.getElementById(id); };
 
+  (function () {   // chauffage collé au mur, porte en haut à gauche (si ces places n'ont pas été changées à la main)
+    var ap = C.appareils || {}, anc = { temperature: [85, 25], porte: [11, 85], ruban2: [70, 90], volet: [50, 2] }, nouv = { temperature: [96.2, 52], porte: [12, 17], ruban2: [92, 21], volet: [79, 2] };
+    Object.keys(nouv).forEach(function (k) { var c = ap[k]; if (c && c.x === anc[k][0] && c.y === anc[k][1]) { c.x = nouv[k][0]; c.y = nouv[k][1]; } });
+  })();
   var etats = {};          // entity_id -> état
   var app = {};            // clé appareil -> { conf, id }
   var meteoId = null;
@@ -311,29 +315,62 @@
   /* ------------------------------------------------------------------
      Dessins : plan du studio et village
      ------------------------------------------------------------------ */
+  // Petites icônes du plan (dessin 24 × 24), c = couleur du dessin, f = couleur du fond
+  function iconePlan(k, type, c, f) {
+    if (type === 'volet') return '<rect x="3" y="2.5" width="18" height="4" rx="1.6" fill="' + c + '"/>' +
+      '<rect x="4.5" y="7.6" width="15" height="2.2" rx="1" fill="' + c + '"/><rect x="4.5" y="10.8" width="15" height="2.2" rx="1" fill="' + c + '"/>' +
+      '<rect x="4.5" y="14" width="15" height="7.5" rx="1.4" fill="none" stroke="' + c + '" stroke-width="1.8"/><line x1="12" y1="14" x2="12" y2="21.5" stroke="' + c + '" stroke-width="1.6"/>';
+    if (type === 'porte') return '<rect x="5" y="2.5" width="14" height="19" rx="2" fill="none" stroke="' + c + '" stroke-width="2"/><path d="M5 21.5V4.2l9 1.8v17z" fill="' + c + '" opacity=".9"/><circle cx="12" cy="13.5" r="1.3" fill="' + f + '"/>';
+    if (type === 'temperature') return '<rect x="3" y="6" width="3.4" height="13" rx="1.7" fill="' + c + '"/><rect x="7.9" y="6" width="3.4" height="13" rx="1.7" fill="' + c + '"/><rect x="12.8" y="6" width="3.4" height="13" rx="1.7" fill="' + c + '"/><rect x="17.7" y="6" width="3.4" height="13" rx="1.7" fill="' + c + '"/>' +
+      '<rect x="2" y="9" width="20" height="1.8" rx=".9" fill="' + c + '"/><rect x="2" y="14.4" width="20" height="1.8" rx=".9" fill="' + c + '"/>';
+    if (/ruban/.test(k)) return '<rect x="1.5" y="9" width="21" height="6" rx="3" fill="' + c + '"/>' +
+      [5, 9.5, 14.5, 19].map(function (x) { return '<circle cx="' + x + '" cy="12" r="1.5" fill="' + f + '"/>'; }).join('');
+    // plafonnier : suspension
+    return '<rect x="11.1" y="1.5" width="1.8" height="6" rx=".9" fill="' + c + '"/><path d="M4 15.5a8 7.5 0 0 1 16 0z" fill="' + c + '"/><path d="M9.2 17.2h5.6a2.8 2.8 0 0 1-5.6 0z" fill="' + c + '" opacity=".8"/>';
+  }
+
   function dessinPlan(mini) {
     var W = 535, H = 480, s = '';
     s += '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
-    s += '<rect x="160" y="14" width="215" height="50" rx="6" fill="#1f3a2c"/>';
-    if (!mini) s += '<text x="267" y="44" text-anchor="middle" font-size="13" fill="#8e8e93">Terrasse</text>';
-    s += '<rect x="10" y="70" width="515" height="400" rx="10" fill="#22262e" stroke="#3b4150" stroke-width="8"/>';
-    s += '<line x1="170" y1="70" x2="365" y2="70" stroke="#5e9be0" stroke-width="8"/>';
-    s += '<line x1="10" y1="390" x2="10" y2="455" stroke="#22262e" stroke-width="10"/>';
-    s += '<path d="M10 390 A65 65 0 0 1 75 455" fill="none" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    s += '<defs><linearGradient id="herbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b3e"/><stop offset="1" stop-color="#1f4a2c"/></linearGradient>' +
+         '<radialGradient id="halo"><stop offset="0" stop-color="#ffcc33" stop-opacity=".35"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient></defs>';
+    // Jardin : de l'herbe sur toute la largeur, dehors
+    s += '<rect x="6" y="6" width="523" height="62" rx="12" fill="url(#herbe)"/>';
+    for (var t = 0; t < 46; t++) {
+      var hx = 16 + (t * 11.3) % 505, hy = 18 + (t * 17) % 40;
+      s += '<path d="M' + hx + ' ' + (hy + 6) + 'l-2.5 -6M' + hx + ' ' + (hy + 6) + 'l0 -7M' + hx + ' ' + (hy + 6) + 'l2.5 -6" stroke="#4f9a5f" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".75"/>';
+    }
+    [[40, 26, '#ff7ab6'], [118, 50, '#ffd84d'], [415, 24, '#fff'], [470, 50, '#ff9f6b'], [300, 18, '#ffd84d']].forEach(function (f) {
+      s += '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="3" fill="' + f[2] + '"/><circle cx="' + f[0] + '" cy="' + f[1] + '" r="1.1" fill="#ffcc33"/>';
+    });
+    if (!mini) s += '<rect x="226" y="24" width="82" height="24" rx="12" fill="rgba(0,0,0,.35)"/><text x="267" y="41" text-anchor="middle" font-size="13" font-weight="600" fill="#d6f5dc">Jardin</text>';
+    // Pièce
+    s += '<rect x="10" y="74" width="515" height="396" rx="10" fill="#22262e" stroke="#3b4150" stroke-width="8"/>';
+    // Baie vitrée (volet) côté jardin, presque contre le mur de droite
+    s += '<line x1="330" y1="74" x2="508" y2="74" stroke="#5e9be0" stroke-width="8"/><line x1="419" y1="70" x2="419" y2="78" stroke="#22262e" stroke-width="2"/>';
+    // Bureau, en haut à droite
+    s += '<rect x="420" y="84" width="96" height="46" rx="6" fill="#3a3f4b" stroke="#4a5060" stroke-width="1.5"/>';
+    if (!mini) s += '<text x="468" y="111" text-anchor="middle" font-size="11" fill="#aeb3c2">Bureau</text>';
+    // Porte d'entrée en haut à gauche
+    s += '<line x1="26" y1="74" x2="92" y2="74" stroke="#22262e" stroke-width="10"/>';
+    s += '<line x1="26" y1="74" x2="26" y2="138" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>';
+    s += '<path d="M90 74 A64 64 0 0 1 26 138" fill="none" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    if (!mini) s += '<text x="58" y="66" text-anchor="middle" font-size="11" fill="#8e8e93">Entrée</text>';
     Object.keys(app).forEach(function (k) {
       var a = app[k], c = a.conf; if (c.x == null) return;
-      var px = 10 + c.x * 5.15, py = 70 + c.y * 4;
+      var px = 10 + c.x * 5.15, py = 74 + c.y * 3.96;
       var on = actif(k), lum = c.type === 'lumiere';
-      var fond = !a.id ? '#2c2c2e' : (on ? (c.type === 'volet' ? '#64d2ff' : (c.type === 'porte' ? '#ff9f0a' : '#ffcc33')) : '#2c2c2e');
-      var coul = on ? '#3a2a00' : '#aeaeb2';
+      var fond = !a.id ? '#2c2c2e' : (on ? (c.type === 'volet' ? '#64d2ff' : (c.type === 'porte' ? '#ff9f0a' : (c.type === 'temperature' ? '#ff7a45' : '#ffcc33'))) : '#2c2c2e');
+      var coul = on ? '#1c1c1e' : '#c7c7cc';
       s += '<g class="mk" data-act="marqueur" data-cle="' + k + '"' + (a.id ? '' : ' opacity=".35"') + '>';
-      if (on && lum) s += '<circle cx="' + px + '" cy="' + py + '" r="44" fill="#ffcc33" opacity=".22"/>';
-      s += '<circle cx="' + px + '" cy="' + py + '" r="26" fill="transparent"/>';
-      s += '<circle cx="' + px + '" cy="' + py + '" r="22" fill="' + fond + '" stroke="#1c1c1e" stroke-width="2"/>';
+      if (on && lum) s += '<circle cx="' + px + '" cy="' + py + '" r="56" fill="url(#halo)"/>';
+      s += '<circle cx="' + px + '" cy="' + py + '" r="28" fill="transparent"/>';
+      s += '<circle cx="' + px + '" cy="' + (py + 2) + '" r="23" fill="rgba(0,0,0,.35)"/>';
+      s += '<circle cx="' + px + '" cy="' + py + '" r="22" fill="' + fond + '" stroke="rgba(255,255,255,' + (on ? '.55' : '.14') + ')" stroke-width="2"/>';
       if (c.type === 'temperature' && etat(k) && !mini) {
-        s += '<text x="' + px + '" y="' + (py + 5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#f2f2f7">' + nombre(etat(k).state).split(',')[0] + '°</text>';
+        s += '<text x="' + px + '" y="' + (py + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#f2f2f7">' + nombre(etat(k).state).split(',')[0] + '°</text>';
       } else {
-        s += '<g transform="translate(' + (px - 12) + ',' + (py - 12) + ')"><path fill="' + coul + '" d="' + P[icone(c.type)] + '"/></g>';
+        s += '<g transform="translate(' + (px - 12) + ',' + (py - 12) + ')">' + iconePlan(k, c.type, coul, fond) + '</g>';
       }
       s += '</g>';
     });
