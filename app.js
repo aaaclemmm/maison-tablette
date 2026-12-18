@@ -1,9 +1,9 @@
-/* Tableau de bord Maison — version 20261218-223415 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-223901 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-223415";
-  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
+  var VERSION = "20261218-223901";
+  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span><button class=\"p-btn\" data-act=\"sante-gerer\">Modifier</button></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
   if (enLigne) setInterval(function () {
@@ -19,6 +19,10 @@
   'use strict';
 
   var C = window.MAISON || {};
+  // « Film » remplacée par « Chill » (18/12), même si config.js dans HA n'est pas encore à jour
+  var CHILL = { nom: 'Chill', icone: 'flamme', couleur: '#ff6b35',
+    actions: { plafonnier: { allume: false }, ruban1: { allume: true, luminosite: 35, couleur: [255, 100, 20] }, ruban2: { allume: true, luminosite: 30, couleur: [255, 140, 40] } } };
+  if (C.ambiances) C.ambiances = C.ambiances.map(function (a) { return a.nom === 'Film' ? CHILL : a; });
   var BASE = (C.adresse_home_assistant || '').replace(/\/+$/, '');
   var CLE_JETON = 'maison_jeton';
   var $ = function (id) { return document.getElementById(id); };
@@ -74,6 +78,8 @@
     reveil: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.9 9.9l2.1 2.1M19.1 9.9L17 12"/>',
     stethoscope: '<path d="M6 3H5v6a5 5 0 0 0 10 0V3h-1"/><path d="M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="10.5" r="2.4"/>',
     canape: '<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 18v2M19 18v2"/>',
+    flamme: '<path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.2 1-3.8 2.2-5 .2 1.6 1 2.6 2 3C11.2 8.4 11 5 12 2z"/><path d="M12 21a2.2 2.2 0 0 1-2.2-2.2c0-1.4 1.2-2.3 2.2-3.8 1 1.5 2.2 2.4 2.2 3.8A2.2 2.2 0 0 1 12 21z"/>',
+    casque: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
     film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
     lune: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     etoile: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'
@@ -951,7 +957,7 @@
     var frac = total ? reste / total : 0, min = Math.floor(reste / 60000), sec = Math.floor((reste % 60000) / 1000);
     var anneau = '<span class="li-ic pomo-ic"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="' + R + '" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3.5"/><circle cx="18" cy="18" r="' + R + '" fill="none" stroke="' + couleur + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + L + '" stroke-dashoffset="' + (L * (1 - frac)) + '" transform="rotate(-90 18 18)"/></svg><b>🍅</b></span>';
     var titre, sous, btns;
-    if (!pomo.actif) { titre = 'Pomodoro'; sous = PO.travail + ' min · pause ' + PO.pause + ' min · ' + PO.tours + ' fois'; btns = '<button class="ok-btn violet" data-act="pomo-go">Démarrer</button>'; }
+    if (!pomo.actif) { titre = 'Pomodoro'; sous = PO.travail + ' min de concentration'; btns = '<button class="ok-btn violet" data-act="pomo-go">Démarrer</button>'; }
     else {
       titre = (pomo.phase === 'travail' ? 'Concentration ' : 'Pause ') + deux(min) + ':' + deux(sec);
       sous = pomo.pause != null ? 'En pause · tour ' + pomo.tour + ' / ' + PO.tours : (pomo.phase === 'travail' ? 'Tour ' + pomo.tour + ' / ' + PO.tours : 'Lève-toi, bois un verre d’eau');
@@ -995,7 +1001,7 @@
   /* ---------- Une ligne « à faire » : même forme partout (bouton « C'est fait ») ---------- */
   function ligneTache(o) {
     return '<div class="ligne tache' + (o.fait ? ' fait' : '') + '"><span class="li-ic" style="background:' + o.fond + '">' + o.ic + '</span>' +
-      '<div class="li-corps"><div class="li-t">' + esc(o.titre) + '</div><div class="li-s' + (o.urgent && !o.fait ? ' urgent' : '') + '">' + esc(o.sous) + '</div></div>' +
+      '<div class="li-corps"><div class="li-t">' + esc(o.titre) + '</div>' + (o.sous ? '<div class="li-s' + (o.urgent && !o.fait ? ' urgent' : '') + '">' + esc(o.sous) + '</div>' : '') + '</div>' +
       (o.fait ? '<button class="fait-btn" data-act="' + o.act + '" data-v="0"' + (o.data || '') + ' aria-label="Annuler">' + ic('check', 15) + 'Fait</button>'
               : '<button class="ok-btn" data-act="' + o.act + '" data-v="1"' + (o.data || '') + '>C’est fait</button>') + '</div>';
   }
@@ -1009,8 +1015,7 @@
     el.innerHTML = '<div class="ligne"><span class="li-ic" style="background:rgba(100,210,255,.16)">💧</span><div class="li-corps">' +
       '<div class="li-haut"><span class="li-t">' + (fait ? 'Eau · objectif atteint 🎉' : 'Eau') + '</span><span class="li-val"><b>' + litres(ml) + '</b> / ' + litres(obj) + ' L</span></div>' +
       '<div class="mini-jauge eau-j"><i style="width:' + pc + '%"></i></div>' +
-      '<div class="chips"><button class="chip" data-act="eau-plus" data-ml="250">+ Verre</button><button class="chip" data-act="eau-plus" data-ml="500">+ 0,5 L</button><button class="chip" data-act="eau-plus" data-ml="1000">+ 1 L</button>' +
-      '<button class="chip gris" data-act="eau-autre">Autre…</button>' + (l.length ? '<button class="chip gris" data-act="eau-moins" aria-label="Annuler le dernier ajout">↺</button>' : '') + '</div></div></div>';
+      '<div class="chips"><button class="chip" data-act="eau-plus" data-ml="250">+ Verre</button><button class="chip" data-act="eau-plus" data-ml="500">+ 0,5 L</button><button class="chip gris" data-act="eau-autre">Autre</button></div></div></div>';
   }
   function ajouterEau(ml) {
     if (!(ml > 0) || ml > 5000) { toast('Indique une quantité en mL, par exemple 330'); return; }
@@ -1038,7 +1043,7 @@
     el.innerHTML = '<div class="ligne"><span class="li-ic" style="background:rgba(255,159,10,.16)">👟</span><div class="li-corps">' +
       '<div class="li-haut"><span class="li-t">' + (fait ? 'Pas · objectif atteint 🎉' : 'Pas') + '</span><span class="li-val">' + (ok ? '<b>' + n.toLocaleString('fr-FR') + '</b> / ' : '') + obj.toLocaleString('fr-FR') + '</span></div>' +
       '<div class="mini-jauge pas-j"><i style="width:' + pc + '%"></i></div>' +
-      (ok ? '' : '<div class="li-s">Active « Pas » dans l’app Home Assistant de l’iPhone</div>') + '</div></div>';
+      (ok ? '' : '<div class="li-s">À activer dans l’app HA de l’iPhone</div>') + '</div></div>';
     if (fait && !pasFete) { pasFete = true; ecrireLocal('maison_pas_fete_' + jour(), true); toast('10 000 pas, bravo ! 👟🎉'); fete(el); }
   }
 
@@ -1047,7 +1052,7 @@
     var el = $('sport'); if (!el) return;
     if (C.sport === false) { el.innerHTML = ''; return; }
     var fait = !!lireLocal('maison_sport_' + jour());
-    el.innerHTML = ligneTache({ ic: '🏃', fond: 'rgba(48,209,88,.16)', titre: 'Séance de sport', sous: fait ? 'Bravo, c’est fait 💪' : 'Aujourd’hui', fait: fait, act: 'sport' });
+    el.innerHTML = ligneTache({ ic: '🏃', fond: 'rgba(48,209,88,.16)', titre: 'Séance de sport', sous: '', fait: fait, act: 'sport' });
   }
 
   /* ---------- Révisions : objectifs du jour, même forme ---------- */
@@ -1063,7 +1068,7 @@
     var l = objectifs(), coche = lireLocal('maison_revi_' + jour()) || {}, n = l.filter(function (o) { return coche[o.t]; }).length;
     var cpt = $('revi-compte'); if (cpt) cpt.textContent = l.length ? n + ' / ' + l.length + (n === l.length ? ' 🎉' : '') : '';
     el.innerHTML = l.map(function (o, i) {
-      return ligneTache({ ic: icoObjectif(o.t), fond: 'rgba(191,90,242,.16)', titre: o.t, sous: coche[o.t] ? 'Fait aujourd’hui' : 'À faire aujourd’hui', fait: !!coche[o.t], act: 'revi', data: ' data-i="' + i + '"' });
+      return ligneTache({ ic: icoObjectif(o.t), fond: 'rgba(191,90,242,.16)', titre: o.t, sous: '', fait: !!coche[o.t], act: 'revi', data: ' data-i="' + i + '"' });
     }).join('');
   }
   function eauLibre() { var v0 = parseInt(($('eau-libre') || {}).value, 10); if (v0 > 0) { fermerSheet(); ajouterEau(v0); } else toast('Indique une quantité en mL'); }
@@ -1075,16 +1080,26 @@
 
   /* ---------- Médicaments ---------- */
   function cleJour() { var d = new Date(); return 'maison_med_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function prises() {
+    var l = lireLocal('maison_prises');
+    if (!l) {
+      l = (C.medicaments || []).map(function (m) { return { nom: m.nom, heure: m.heure }; });
+      if (!l.some(function (m) { return nomCourt(m.nom) === 'Midi'; })) l.push({ nom: 'Médicaments du midi', heure: '12:30', off: true });   // prête, à activer si besoin
+    }
+    return l;
+  }
+  function nomCourt(n) { return /matin/i.test(n) ? 'Matin' : /midi/i.test(n) ? 'Midi' : /soir/i.test(n) ? 'Soir' : /coucher|nuit/i.test(n) ? 'Coucher' : n; }
+  function heureCourte(h) { var p = String(h || '').split(':'); return parseInt(p[0], 10) + ' h' + (p[1] && p[1] !== '00' ? ' ' + p[1] : ''); }
   function dessinerMedicaments() {
     var el = $('medicaments'); if (!el) return;
-    var liste = C.medicaments || [];
-    if (!liste.length) { el.innerHTML = ''; return; }
-    var pris = lireLocal(cleJour()) || {}, mt = new Date(), minutes = mt.getHours() * 60 + mt.getMinutes(), prochain = null;
-    for (var i = 0; i < liste.length; i++) { if (!pris[liste[i].nom]) { prochain = liste[i]; break; } }
-    if (!prochain) { var der = liste[liste.length - 1]; el.innerHTML = ligneTache({ ic: '💊', fond: 'rgba(255,55,95,.16)', titre: 'Médicaments', sous: 'Tout est pris aujourd’hui', fait: true, act: 'med', data: ' data-nom="' + esc(der.nom) + '"' }); return; }
-    var hm = prochain.heure.split(':'), mn = parseInt(hm[0], 10) * 60 + parseInt(hm[1] || '0', 10), du = minutes >= mn;
-    el.innerHTML = ligneTache({ ic: '💊', fond: 'rgba(255,55,95,.16)', titre: prochain.nom, sous: du ? 'À prendre maintenant (' + prochain.heure + ')' : 'Vers ' + prochain.heure, urgent: du, fait: false, act: 'med', data: ' data-nom="' + esc(prochain.nom) + '"' });
+    var liste = prises().filter(function (m) { return !m.off; }).sort(function (a, b) { return a.heure < b.heure ? -1 : 1; });
+    var pris = lireLocal(cleJour()) || {}, mt = new Date(), minutes = mt.getHours() * 60 + mt.getMinutes();
+    el.innerHTML = liste.map(function (m) {
+      var hm = String(m.heure).split(':'), mn = parseInt(hm[0], 10) * 60 + parseInt(hm[1] || '0', 10), du = minutes >= mn && !pris[m.nom];
+      return ligneTache({ ic: '💊', fond: 'rgba(255,55,95,.14)', titre: 'Médicaments · ' + nomCourt(m.nom), sous: du ? 'À prendre (' + heureCourte(m.heure) + ')' : heureCourte(m.heure), urgent: du, fait: !!pris[m.nom], act: 'med', data: ' data-nom="' + esc(m.nom) + '"' });
+    }).join('');
   }
+
 
   /* ------------------------------------------------------------------
      Vue Automatisations
@@ -1205,7 +1220,15 @@
     } else if (s.type === 'eau') {
       h += '<h3>💧 Ajouter de l’eau</h3><div class="sous">Quantité bue, en millilitres</div>';
       h += '<div class="rang"><input class="champ" id="eau-libre" type="number" inputmode="numeric" min="0" step="50" placeholder="Par exemple 330"><button class="b b-violet" data-act="eau-libre">Ajouter</button></div>';
-      h += '<div class="rang">' + [150, 330, 750].map(function (v) { return '<button class="b b-gris" data-act="eau-plus" data-ml="' + v + '">' + v + ' mL</button>'; }).join('') + '</div>';
+      h += '<div class="rang">' + [330, 750, 1000].map(function (v) { return '<button class="b b-gris" data-act="eau-plus" data-ml="' + v + '">' + (v >= 1000 ? '1 L' : v + ' mL') + '</button>'; }).join('') + '</div>';
+      if (eauListe().length) h += '<div class="rang"><button class="b b-gris" data-act="eau-moins">↺ Annuler le dernier ajout (' + eauListe()[eauListe().length - 1] + ' mL)</button></div>';
+    } else if (s.type === 'prises') {
+      h += '<h3>💊 Mes prises de médicaments</h3><div class="sous">Active seulement celles de la période. Les autres sont cachées de la page.</div>';
+      var lp = prises().slice().sort(function (a, b) { return a.heure < b.heure ? -1 : 1; });
+      h += lp.length ? lp.map(function (m) { return '<div class="obj-l"><span>' + esc(nomCourt(m.nom)) + ' <small>· ' + heureCourte(m.heure) + '</small></span>' + '<span>' + (/^(Matin|Midi|Soir)$/.test(nomCourt(m.nom)) ? '' : '<button class="chip gris" data-act="prise-suppr" data-nom="' + esc(m.nom) + '">Retirer</button> ') + '<button class="interr' + (m.off ? '' : ' on') + '" data-act="prise-onoff" data-nom="' + esc(m.nom) + '" aria-label="' + (m.off ? 'Activer' : 'Désactiver') + '"><i></i></button></span></div>'; }).join('') : '<div class="obj-l"><small>Aucune prise en ce moment</small></div>';
+      var manquent = [['Médicaments du matin', '08:00', 'Matin'], ['Médicaments du midi', '12:00', 'Midi'], ['Médicaments du soir', '20:00', 'Soir'], ['Médicaments au coucher', '22:30', 'Coucher']].filter(function (q) { return !lp.some(function (m) { return nomCourt(m.nom) === q[2]; }); });
+      if (manquent.length) h += '<div class="rang" style="margin-top:14px">' + manquent.map(function (q) { return '<button class="b b-gris" data-act="prise-ajout" data-nom="' + q[0] + '" data-h="' + q[1] + '">+ ' + q[2] + '</button>'; }).join('') + '</div>';
+      h += '<div class="rang"><input class="champ" id="prise-nom" type="text" maxlength="30" placeholder="Autre (ex. Vitamine D)"><input class="champ" id="prise-heure" type="time" value="09:00" style="flex:.6"><button class="b b-violet" data-act="prise-ajout" style="flex:.6">Ajouter</button></div>';
     } else if (s.type === 'objectifs') {
       h += '<h3>📚 Mes objectifs de révision</h3><div class="sous">Ils reviennent chaque jour, à valider avec « C’est fait »</div>';
       h += objectifs().map(function (o, i) { return '<div class="obj-l"><span>' + icoObjectif(o.t) + ' ' + esc(o.t) + '</span>' + (o.perso ? '<button class="chip gris" data-act="revi-suppr" data-i="' + i + '">Retirer</button>' : '<small>de base</small>') + '</div>'; }).join('');
@@ -1267,7 +1290,7 @@
       case 'eau-plus': if (sheetOuverte && sheetOuverte.type === 'eau') fermerSheet(); ajouterEau(parseInt(t.getAttribute('data-ml'), 10)); break;
       case 'eau-autre': ouvrirSheet('eau'); setTimeout(function () { var c = $('eau-libre'); if (c) c.focus(); }, 60); break;
       case 'eau-libre': eauLibre(); break;
-      case 'eau-moins': var le = eauListe(); le.pop(); ecrireLocal('maison_eau_ml_' + jour(), le); dessinerEau(); toast('Dernier ajout annulé'); break;
+      case 'eau-moins': var le = eauListe(); le.pop(); ecrireLocal('maison_eau_ml_' + jour(), le); dessinerEau(); fermerSheet(); toast('Dernier ajout annulé'); break;
       case 'sport':
         if (t.getAttribute('data-v') === '1') { ecrireLocal('maison_sport_' + jour(), Date.now()); dessinerSport(); toast('Séance faite, trop fort·e ! 💪🎉'); fete($('sport')); bip(2); }
         else { ecrireLocal('maison_sport_' + jour(), false); dessinerSport(); }
@@ -1279,6 +1302,17 @@
         if (cj[ob.t]) { if (objectifs().every(function (o) { return cj[o.t]; })) { toast('Tous tes objectifs sont faits, bravo ! 🎉'); fete($('p-revi')); bip(2); } else { toast('Bien joué ✨'); fete($('revisions')); } }
         break;
       case 'revi-gerer': ouvrirSheet('objectifs'); break;
+      case 'sante-gerer': ouvrirSheet('prises'); break;
+      case 'prise-onoff':
+        var lo = prises(), no = t.getAttribute('data-nom'); lo.forEach(function (x) { if (x.nom === no) x.off = !x.off; }); ecrireLocal('maison_prises', lo); dessinerMedicaments(); rafraichirSheet(); break;
+      case 'prise-suppr':
+        var lp = prises(), np = t.getAttribute('data-nom'); ecrireLocal('maison_prises', lp.filter(function (x) { return x.nom !== np; })); dessinerMedicaments(); rafraichirSheet(); break;
+      case 'prise-ajout':
+        var nn = t.getAttribute('data-nom'), hh = t.getAttribute('data-h'), lp2 = prises();
+        if (!nn) { nn = (($('prise-nom') || {}).value || '').trim(); hh = ($('prise-heure') || {}).value || ''; }
+        if (!nn || !/^\d{1,2}:\d{2}$/.test(hh)) { toast('Indique un nom et une heure'); break; }
+        if (lp2.some(function (x) { return x.nom === nn; })) { toast('Cette prise existe déjà'); break; }
+        lp2.push({ nom: nn, heure: hh }); ecrireLocal('maison_prises', lp2); dessinerMedicaments(); rafraichirSheet(); toast('Prise ajoutée 💊'); break;
       case 'revi-ajout': ajouterObjectif(); break;
       case 'revi-suppr':
         var os = objectifs()[parseInt(t.getAttribute('data-i'), 10)], pp = lireLocal('maison_revi_perso') || [];
