@@ -1,8 +1,8 @@
-/* Tableau de bord Maison — version 20261218-220910 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261218-223415 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261218-220910";
+  var VERSION = "20261218-223415";
   if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"lbl\">Ambiances</div>\n    <div class=\"amb\" id=\"ambiances\"></div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
@@ -864,6 +864,8 @@
   }
 
   // Tout ce qui fait bouger le volet demande un 2e appui (évite les ouvertures par erreur)
+  // Double appui : 'partout' (ambiances + automatisations + volet), 'volet' (seulement ce qui bouge le volet) ou 'jamais'
+  var DOUBLE = C.double_appui || 'partout';
   var aConfirmer = null;
   function confirme(cle, texte) {
     if (aConfirmer && aConfirmer.cle === cle && Date.now() - aConfirmer.t < 4000) { aConfirmer = null; return true; }
@@ -1252,12 +1254,12 @@
       case 'swap': villageGrand = !villageGrand; dessinerSlots(); break;
       case 'ambiance':
         var a = C.ambiances[parseInt(t.getAttribute('data-i'), 10)];
-        if (bougeVolet(a) && !confirme('amb' + a.nom, 'Touche encore « ' + a.nom + ' » pour lancer (le volet va bouger)')) break;
+        if ((DOUBLE === 'partout' || (DOUBLE === 'volet' && bougeVolet(a))) && !confirme('amb' + a.nom, 'Touche encore « ' + a.nom + ' » pour lancer' + (bougeVolet(a) ? ' (le volet va bouger)' : ''))) break;
         t.className += ' go'; setTimeout(function () { t.className = t.className.replace(' go', ''); }, 300);
         lancerAmbiance(a); break;
       case 'auto':
         var ida = t.getAttribute('data-id'), noma = ((attr(etats[ida], 'friendly_name') || '') + ' ' + ida).toLowerCase();
-        if (/volet|store|cover/.test(noma) && !confirme('auto' + ida, 'Touche encore pour lancer (le volet va bouger)')) break;
+        if ((DOUBLE === 'partout' || (DOUBLE === 'volet' && /volet|store|cover/.test(noma))) && !confirme('auto' + ida, 'Touche encore pour lancer')) break;
         lancerAuto(ida); break;
       case 'pomo-go': pomoDemarrer(); break;
       case 'pomo-pause': pomoPause(); break;
@@ -1291,7 +1293,7 @@
       case 'vagent': ouvrirSheet('agent', t.getAttribute('data-id')); break;
       case 'vprojet': ouvrirSheet('village', t.getAttribute('data-id')); break;
       case 'volet':
-        if (t.getAttribute('data-v') !== 'stop_cover' && !confirme('volet' + t.getAttribute('data-v'), 'Touche encore pour ' + (t.getAttribute('data-v') === 'open_cover' ? 'ouvrir' : 'fermer') + ' le volet')) break;
+        if (DOUBLE !== 'jamais' && t.getAttribute('data-v') !== 'stop_cover' && !confirme('volet' + t.getAttribute('data-v'), 'Touche encore pour ' + (t.getAttribute('data-v') === 'open_cover' ? 'ouvrir' : 'fermer') + ' le volet')) break;
         service('cover', t.getAttribute('data-v'), { entity_id: app[sheetOuverte.cle].id }).catch(function () {}); break;
       case 'basculer': basculer(sheetOuverte.cle); break;
       case 'couleur':
