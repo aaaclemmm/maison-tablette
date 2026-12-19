@@ -547,3 +547,7 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
   #vue-village { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
 }
 [data-act], [data-vue], .vcanvas { cursor: pointer; touch-action: manipulation; }
+@media (max-width: 600px) {
+  #vue-village { height: auto; padding-bottom: 0; }
+  #vue-village .vpage { height: 70vh; }
+}
