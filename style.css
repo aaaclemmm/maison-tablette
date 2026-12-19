@@ -537,3 +537,13 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
   #autos .auto .ic { width: 34px; height: 34px; margin-right: 10px; }
   #autos .auto .go { width: 32px; height: 32px; }
 }
+@media (max-width: 600px) {
+  #vue-maison.cache, #vue-village.cache { display: none !important; }
+  /* fond dégradé sur toute la hauteur quand on fait défiler (iPhone ne gère pas « fixed ») */
+  html { background: #0d0f17; }
+  body { background: transparent; }
+  body::before { content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
+    background: #0d0f17 radial-gradient(circle at 20% 0%, #2b3a63 0%, #151a2b 55%, #0d0f17 100%); }
+  #vue-village { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
+}
+[data-act], [data-vue], .vcanvas { cursor: pointer; touch-action: manipulation; }
