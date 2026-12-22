@@ -1,9 +1,9 @@
-/* Tableau de bord Maison — version 20261219-000751 (construite automatiquement, ne pas modifier ici) */
+/* Tableau de bord Maison — version 20261222-173603 (construite automatiquement, ne pas modifier ici) */
 (function () {
   if (window.__maisonLancee) return;      // déjà lancée (en ligne ou secours)
   window.__maisonLancee = true;
-  var VERSION = "20261219-000751";
-  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"bloc-amb\" id=\"bloc-amb\">\n      <div class=\"lbl\">Ambiances</div>\n      <div class=\"amb\" id=\"ambiances\"></div>\n    </div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span><button class=\"p-btn\" data-act=\"sante-gerer\">Modifier</button></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
+  var VERSION = "20261222-173603";
+  if (!document.getElementById('vue-maison')) document.body.insertAdjacentHTML('afterbegin', "<header class=\"hdr\">\n  <div>\n    <div class=\"date\" id=\"date\"></div>\n    <div class=\"hello\" id=\"hello\">Bonjour</div>\n  </div>\n  <div class=\"hdr-right\">\n    <div class=\"calm\" id=\"calm\"></div>\n    <button class=\"gear\" id=\"gear\" aria-label=\"R\u00e9glages\"></button>\n  </div>\n</header>\n\n<main id=\"vue-maison\" class=\"vue\">\n  <section class=\"col-g\">\n    <div class=\"card big\" id=\"slot-grand\"></div>\n    <div class=\"autos-maison\" id=\"autos\"></div>\n  </section>\n  <section class=\"col-m\">\n    <div class=\"card petit\" id=\"slot-petit\"></div>\n    <div class=\"card wx\" id=\"meteo\"></div>\n    <div class=\"bloc-amb\" id=\"bloc-amb\">\n      <div class=\"lbl\">Ambiances</div>\n      <div class=\"amb\" id=\"ambiances\"></div>\n    </div>\n  </section>\n  <section class=\"col-d\">\n    <div class=\"panneau sante\" id=\"p-sante\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83c\udf3f</span><span>Bien-\u00eatre et sant\u00e9</span><button class=\"p-btn\" data-act=\"sante-gerer\">Modifier</button></div>\n      <div id=\"eau\"></div>\n      <div id=\"pas\"></div>\n      <div id=\"sport\"></div>\n      <div id=\"medicaments\"></div>\n    </div>\n    <div class=\"panneau revi\" id=\"p-revi\">\n      <div class=\"p-titre\"><span class=\"p-ic\">\ud83d\udcda</span><span>R\u00e9visions</span><span class=\"p-cpt\" id=\"revi-compte\"></span><button class=\"p-btn\" data-act=\"revi-gerer\">Modifier</button></div>\n      <div id=\"revisions\"></div>\n      <div id=\"pomodoro\"></div>\n    </div>\n    <div class=\"panneau livre\" id=\"p-livre\">\n      <div id=\"lecture\"></div>\n    </div>\n  </section>\n</main>\n\n<main id=\"vue-village\" class=\"vue cache\">\n  <div class=\"vpage card\"><div class=\"vhost\" id=\"vhost-grand\"></div><div class=\"vtitre\">Mon village d\u2019agents IA<small>Touche un b\u00e2timent ou un agent</small></div></div>\n</main>\n\n<nav class=\"tabbar\">\n  <button class=\"tab actif\" data-vue=\"maison\" id=\"tab-maison\"></button>\n  <button class=\"tab\" data-vue=\"village\" id=\"tab-village\"></button>\n</nav>\n\n<div class=\"voile cache\" id=\"voile\"></div>\n<div class=\"sheet cache\" id=\"sheet\"></div>\n<div class=\"toast\" id=\"toast\"></div>");
   // Mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule
   var enLigne = window.__maisonEnLigne;
   if (enLigne) setInterval(function () {
@@ -744,6 +744,8 @@
       dessinerPas();
       dessinerSport();
       dessinerRevisions();
+      dessinerLecture();
+      serrerColonne();
     }
     if (sheetOuverte && !glisse && !(document.activeElement && document.activeElement.tagName === 'INPUT')) rafraichirSheet();
   }
@@ -1061,6 +1063,38 @@
     else toast('+' + (ml >= 1000 ? litres(ml) + ' L' : ml + ' mL') + ' 💧');
   }
 
+  /* ---------- Lecture : pages du livre perso (remise à zéro chaque jour, gardée sur la tablette) ---------- */
+  function pagesListe() { return lireLocal('maison_pages_' + jour()) || []; }
+  function pagesLues() { return pagesListe().reduce(function (a, b) { return a + b; }, 0); }
+  function dessinerLecture() {
+    var el = $('lecture'); if (!el) return;
+    var obj = C.lecture_objectif_pages || 10, n = pagesLues(), pc = Math.min(100, Math.round(n / obj * 100)), fait = n >= obj;
+    el.className = 'bloc' + (fait ? ' fait' : '');
+    el.innerHTML = '<div class="ligne"><span class="li-ic" style="background:rgba(255,204,128,.16)">📖</span><div class="li-corps">' +
+      '<div class="li-haut"><span class="li-t">Mon livre</span><span class="li-val"><b>' + n + '</b> / ' + obj + ' pages' + (fait ? ' 🎉' : '') + '</span></div>' +
+      '<div class="mini-jauge livre-j"><i style="width:' + pc + '%"></i></div></div>' +
+      '<div class="li-btns"><button class="chip" data-act="page-plus" data-n="1" aria-label="Ajouter 1 page">+1</button><button class="chip" data-act="page-plus" data-n="5" aria-label="Ajouter 5 pages">+5</button><button class="chip gris" data-act="page-autre">Autre</button></div></div>';
+  }
+  function ajouterPages(n) {
+    if (!(n > 0) || n > 1000) { toast('Indique un nombre de pages, par exemple 12'); return; }
+    var obj = C.lecture_objectif_pages || 10, l = pagesListe(), avant = pagesLues();
+    l.push(n); ecrireLocal('maison_pages_' + jour(), l);
+    dessinerLecture();
+    if (avant < obj && avant + n >= obj) { toast('Tes ' + obj + ' pages sont lues, bravo ! 📖🎉'); fete($('p-livre')); bip(2); }
+    else toast('+' + n + (n > 1 ? ' pages' : ' page') + ' 📖');
+  }
+  function pagesLibre() { var v = parseInt(($('pages-libre') || {}).value, 10); if (v > 0 && v <= 1000) fermerSheet(); ajouterPages(v); }
+
+  /* Colonne de droite : lignes un peu plus serrées seulement si tout ne tient pas à l'écran (page sans défilement) */
+  var cleSerre = '';
+  function serrerColonne() {
+    var c = document.querySelector('.col-d'); if (!c) return;
+    var cle = window.innerWidth + 'x' + window.innerHeight + '/' + c.querySelectorAll('.ligne').length;
+    if (cle === cleSerre) return; cleSerre = cle;
+    c.classList.remove('serre');
+    if (c.clientHeight && c.scrollHeight > c.clientHeight + 1) c.classList.add('serre');
+  }
+
   /* ---------- Pas (capteur de l'app Home Assistant de l'iPhone) ---------- */
   var pasFete = lireLocal('maison_pas_fete_' + jour());
   function pasId() {
@@ -1256,6 +1290,11 @@
       h += '<div class="rang"><input class="champ" id="eau-libre" type="number" inputmode="numeric" min="0" step="50" placeholder="Par exemple 330"><button class="b b-violet" data-act="eau-libre">Ajouter</button></div>';
       h += '<div class="rang">' + [330, 750, 1000].map(function (v) { return '<button class="b b-gris" data-act="eau-plus" data-ml="' + v + '">' + (v >= 1000 ? '1 L' : v + ' mL') + '</button>'; }).join('') + '</div>';
       if (eauListe().length) h += '<div class="rang"><button class="b b-gris" data-act="eau-moins">↺ Annuler le dernier ajout (' + eauListe()[eauListe().length - 1] + ' mL)</button></div>';
+    } else if (s.type === 'lecture') {
+      var lpg = pagesListe();
+      h += '<h3>📖 Mon livre</h3><div class="sous">Combien de pages viens-tu de lire ?</div>';
+      h += '<div class="rang"><input class="champ" id="pages-libre" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="Par exemple 12"><button class="b b-violet" data-act="page-libre">Ajouter</button></div>';
+      if (lpg.length) h += '<div class="rang"><button class="b b-gris" data-act="page-moins">↺ Annuler le dernier ajout (' + lpg[lpg.length - 1] + (lpg[lpg.length - 1] > 1 ? ' pages' : ' page') + ')</button></div>';
     } else if (s.type === 'prises') {
       h += '<h3>💊 Mes prises de médicaments</h3><div class="sous">Active seulement celles de la période. Les autres sont cachées de la page.</div>';
       var lp = prises().slice().sort(function (a, b) { return a.heure < b.heure ? -1 : 1; });
@@ -1325,6 +1364,10 @@
       case 'eau-autre': ouvrirSheet('eau'); setTimeout(function () { var c = $('eau-libre'); if (c) c.focus(); }, 60); break;
       case 'eau-libre': eauLibre(); break;
       case 'eau-moins': var le = eauListe(); le.pop(); ecrireLocal('maison_eau_ml_' + jour(), le); dessinerEau(); fermerSheet(); toast('Dernier ajout annulé'); break;
+      case 'page-plus': ajouterPages(parseInt(t.getAttribute('data-n'), 10)); break;
+      case 'page-autre': ouvrirSheet('lecture'); setTimeout(function () { var c = $('pages-libre'); if (c) c.focus(); }, 60); break;
+      case 'page-libre': pagesLibre(); break;
+      case 'page-moins': var lg = pagesListe(); lg.pop(); ecrireLocal('maison_pages_' + jour(), lg); dessinerLecture(); fermerSheet(); toast('Dernier ajout annulé'); break;
       case 'sport':
         if (t.getAttribute('data-v') === '1') { ecrireLocal('maison_sport_' + jour(), Date.now()); dessinerSport(); toast('Séance faite, trop fort·e ! 💪🎉'); fete($('sport')); bip(2); }
         else { ecrireLocal('maison_sport_' + jour(), false); dessinerSport(); }
@@ -1385,7 +1428,7 @@
     if (act === 'luminosite') $('val-lum').textContent = t.value;
     if (act === 'position') $('val-pos').textContent = t.value;
   });
-  document.addEventListener('keydown', function (ev) { if (ev.target && ev.target.id === 'eau-libre' && ev.key === 'Enter') eauLibre(); if (ev.target && ev.target.id === 'revi-champ' && ev.key === 'Enter') ajouterObjectif(); });
+  document.addEventListener('keydown', function (ev) { if (ev.target && ev.target.id === 'eau-libre' && ev.key === 'Enter') eauLibre(); if (ev.target && ev.target.id === 'pages-libre' && ev.key === 'Enter') pagesLibre(); if (ev.target && ev.target.id === 'revi-champ' && ev.key === 'Enter') ajouterObjectif(); });
   document.addEventListener('change', function (ev) {
     var t = ev.target, act = t.getAttribute('data-act');
     glisse = false;
