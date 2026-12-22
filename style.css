@@ -551,3 +551,19 @@ a.vlien { text-decoration: none; text-align: center; display: block; }
   #vue-village { height: auto; padding-bottom: 0; }
   #vue-village .vpage { height: 70vh; }
 }
+
+/* Lecture : un petit panneau d'une seule ligne */
+.panneau.livre { padding-top: 3px; padding-bottom: 3px; }
+.livre .ligne { border-top: 0; }
+.livre .li-btns .chip { background: rgba(255,204,128,.13); color: #ffd9a0; padding: 8px 10px; }
+.livre .li-btns .chip.gris { background: rgba(255,255,255,.09); color: #c7c7cc; }
+.mini-jauge.livre-j i { background: linear-gradient(90deg, #d99a5b, #ffcc80); }
+/* Quand la colonne de droite déborde : lignes un peu plus serrées */
+@media (orientation: landscape) and (min-width: 901px) {
+  .col-d.serre > * { margin-bottom: 8px; }
+  .col-d.serre > *:last-child { margin-bottom: 0; }
+  .col-d.serre .p-titre { padding: 6px 0 4px; }
+  .col-d.serre .ligne, .col-d.serre #medicaments .ligne, .col-d.serre #sport .ligne, .col-d.serre #revisions .ligne, .col-d.serre #pomodoro .ligne { min-height: 38px; padding: 4px 0; }
+  .col-d.serre .chips { margin-top: 5px; }
+}
+@media (max-width: 600px) { #p-livre { order: 3; } }
